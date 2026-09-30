@@ -31,7 +31,7 @@ export default function FixityCard() {
   return (
     <div className="hashcard glass" id="fixity">
       <h3><Fingerprint className="ic" size={22} aria-hidden="true" />Live fixity check</h3>
-      <p>Change a single letter and the whole fingerprint changes. That is how echo-storage proves a file has not been touched.</p>
+      <p>Change a single letter and the whole fingerprint changes. That is how Echo Spaces proves a file has not been touched.</p>
       <label className="sr" htmlFor="hash-text">Text to fingerprint</label>
       <textarea id="hash-text" spellCheck="false" value={text} onChange={e => setText(e.target.value)} />
       <div className="hashout mono" aria-live="polite">

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Echo Spaces</title>
+  <rect x="110" y="110" width="396" height="396" rx="44" fill="#fff" stroke="#2563EB" stroke-width="5"/>
+  <rect x="56" y="56" width="396" height="396" rx="44" fill="#fff" stroke="#2563EB" stroke-width="12"/>
+  <rect x="2" y="2" width="396" height="396" rx="44" fill="#2563EB"/>
+</svg>

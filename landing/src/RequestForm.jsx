@@ -176,7 +176,7 @@ export default function RequestForm({ intent }) {
         <div className="consent">
           <label>
             <input type="checkbox" required checked={values.demo_terms} onChange={e => set('demo_terms', e.target.checked)} aria-invalid={errors.demo_terms ? true : undefined} />
-            <span>I have read the <a href="/demo" target="_blank" rel="noopener">demo guide</a> and understand the demo runs in echo-storage's environment, so we will not upload sensitive or confidential files.</span>
+            <span>I have read the <a href="/demo" target="_blank" rel="noopener">demo guide</a> and understand the demo runs in Echo Spaces' environment, so we will not upload sensitive or confidential files.</span>
           </label>
           {errors.demo_terms && <p className="field-error">{errors.demo_terms}</p>}
         </div>
@@ -185,7 +185,7 @@ export default function RequestForm({ intent }) {
       <div className="consent">
         <label>
           <input type="checkbox" required checked={values.consent} onChange={e => set('consent', e.target.checked)} aria-invalid={errors.consent ? true : undefined} />
-          I agree that echo-storage can contact me about this request.
+          I agree that Echo Spaces can contact me about this request.
         </label>
         {errors.consent && <p className="field-error">{errors.consent}</p>}
       </div>

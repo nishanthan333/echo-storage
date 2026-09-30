@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
-  Archive, ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
+  ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
   Package, Files, Graph, TreeStructure, ListChecks, Users, LinkSimple, Eye,
   UserCheck, EnvelopeSimple, LockKey, Key, ClockClockwise, Translate, WhatsappLogo, Phone, MapPin,
 } from '@phosphor-icons/react';
 import FixityCard from './FixityCard.jsx';
+import Logo from './Logo.jsx';
 import AiSection from './AiSection.jsx';
 import { Icon, CheckList } from './ui.jsx';
 import RequestForm, { CTA } from './RequestForm.jsx';
@@ -43,7 +44,7 @@ export default function App() {
 
       <div className="nav-shell">
         <header className="nav glass">
-          <a className="logo" href="#top"><Icon as={Archive} size={20} />echo-storage</a>
+          <Logo href="#top" />
           <nav aria-label="Primary">
             <a href="#industries">Industries</a>
             <a href="#platform">Platform</a>
@@ -75,7 +76,7 @@ export default function App() {
         <section id="why">
           <div className="wrap">
             <h2>From passive archive to active collection.</h2>
-            <p className="lede">Traditional archives store records for compliance and little else. echo-storage manages historically significant items as living resources that every department can use.</p>
+            <p className="lede">Traditional archives store records for compliance and little else. Echo Spaces manages historically significant items as living resources that every department can use.</p>
             <div className="why-grid">
               <div className="why-col">
                 <img className="why-img" src={riskImg} alt="Rows of grey archive boxes on mobile shelving in a secure records room" width="1408" height="768" loading="lazy" decoding="async" />
@@ -105,7 +106,7 @@ export default function App() {
         <section id="industries">
           <div className="wrap">
             <h2>Built for Sri Lanka's leading industries.</h2>
-            <p className="lede">From apparel design archives to tea heritage and banking records, echo-storage fits the collections Sri Lankan organisations already hold.</p>
+            <p className="lede">From apparel design archives to tea heritage and banking records, Echo Spaces fits the collections Sri Lankan organisations already hold.</p>
             <div className="industries">
               {industries.map(i => (
                 <article key={i.name} className={`industry glass${i.featured ? ' featured' : ''}${i.wide ? ' wide' : ''}`}>
@@ -123,7 +124,7 @@ export default function App() {
         <section id="threats">
           <div className="wrap">
             <h2>Cloud storage is not an archive.</h2>
-            <p className="lede">Corporate collections fail slowly and quietly. echo-storage is engineered against six threats.</p>
+            <p className="lede">Corporate collections fail slowly and quietly. Echo Spaces is engineered against six threats.</p>
             <div className="threats">
               {threats.map(t => (
                 <article className="threat" key={t.title}>
@@ -141,7 +142,7 @@ export default function App() {
           <div className="wrap">
             <div>
               <h2>Every object, connected to its story.</h2>
-              <p className="lede">Traditional archives rely on text records. echo-storage links each object to the files, media and documents around it.</p>
+              <p className="lede">Traditional archives rely on text records. Echo Spaces links each object to the files, media and documents around it.</p>
               <div className="points">
                 <div><Icon as={LinkSimple} /><div><h3>Entity and asset, kept separate</h3><p>A design file or 3D prototype links directly to its production run, campaigns and patent filings.</p></div></div>
                 <div><Icon as={Eye} /><div><h3>Visual discovery for R&amp;D</h3><p>Dimensions, materials and techniques sit beside high-resolution media, so teams explore past designs without handling fragile originals.</p></div></div>
@@ -224,7 +225,7 @@ export default function App() {
             <div>
               <p className="eyebrow">Your cloud, secured</p>
               <h2>Runs in your cloud account, secured by your provider.</h2>
-              <p className="lede">echo-storage deploys into your own AWS, Azure or Google Cloud account and is built on the security services your provider already runs. No third-party SaaS in the middle.</p>
+              <p className="lede">Echo Spaces deploys into your own AWS, Azure or Google Cloud account and is built on the security services your provider already runs. No third-party SaaS in the middle.</p>
               <div className="points">
                 <div><Icon as={Key} /><div><h3>Provider-managed security</h3><p>Encryption keys in AWS KMS, Azure Key Vault or Google Cloud KMS, with private networking and your cloud's own identity and access controls.</p></div></div>
                 <div><Icon as={ClockClockwise} /><div><h3>Backups and availability built in</h3><p>Managed backups and multi-zone deployment from your provider keep the archive running through failures.</p></div></div>
@@ -329,7 +330,7 @@ export default function App() {
         <section className="join" id="request">
           <div className="wrap">
             <div>
-              <h2>Try echo-storage with your own collection.</h2>
+              <h2>Try Echo Spaces with your own collection.</h2>
               <p className="lede">Request a free demo for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items. Need more? Choose a licence call and we will walk you through the licence and deployment.</p>
               <div className="points">
                 <div><Icon as={UserCheck} /><div><h3>Reviewed by a person</h3><p>We check every request so demo access goes to real organisations.</p></div></div>
@@ -345,7 +346,8 @@ export default function App() {
       <footer>
         <div className="wrap">
           <div className="footer-brand">
-            <span>&copy; 2026 {COMPANY.legalName || 'echo-storage'}</span>
+            <Logo href="#top" size={20} />
+            <span>&copy; 2026 {COMPANY.legalName || 'Echo Spaces'}</span>
             <span>Collections management and digital preservation for Sri Lanka.</span>
             {COMPANY.registrationNo && <span>Company registration {COMPANY.registrationNo}</span>}
           </div>
@@ -358,7 +360,7 @@ export default function App() {
       </footer>
 
       {COMPANY.whatsapp && (
-        <a className="whatsapp" href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent('Hi, I would like to know more about echo-storage.')}`} target="_blank" rel="noopener">
+        <a className="whatsapp" href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent('Hi, I would like to know more about Echo Spaces.')}`} target="_blank" rel="noopener">
           <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
           <span>Chat on WhatsApp</span>
         </a>

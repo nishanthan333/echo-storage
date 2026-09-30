@@ -78,6 +78,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .nav-shell { position: sticky; top: 14px; z-index: 10; padding: 0 24px; }
 .nav { max-width: 1200px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 28px; padding: 0 8px 0 20px; border-radius: 999px; }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.logo img { display: block; flex: none; }
+.footer-brand .logo { color: var(--text); margin-bottom: 8px; }
 .nav nav { display: flex; gap: 26px; margin-left: auto; }
 .nav nav a { color: var(--muted); text-decoration: none; font-size: .9375rem; }
 .nav nav a:hover { color: var(--text); }
