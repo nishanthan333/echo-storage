@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Archive, Warning, Users, Package, CloudCheck, Sparkle, Power, LinkSimple, Check } from '@phosphor-icons/react';
+import { Warning, Users, Package, CloudCheck, Sparkle, Power, LinkSimple, Check } from '@phosphor-icons/react';
 import { Icon, CheckList } from './ui.jsx';
+import Logo from './Logo.jsx';
 import { aiFeatures, demoChecklist } from './content.js';
 import { DEMO_LIMITS } from './options.js';
 import demoImg from '../images/industrial.jpg';
@@ -24,7 +25,7 @@ export default function DemoGuide() {
       <a className="skip" href="#main">Skip to content</a>
       <div className="nav-shell">
         <header className="nav glass">
-          <a className="logo" href="/"><Icon as={Archive} size={20} />echo-storage</a>
+          <Logo />
           <a className="btn" href="/?request=licence#request" style={{ marginLeft: 'auto' }}>Book a licence call</a>
         </header>
       </div>
@@ -34,7 +35,7 @@ export default function DemoGuide() {
           <div className="wrap">
             <div>
             <h1>Your demo guide</h1>
-            <p className="lede">What the echo-storage demo includes, what to try, and how to keep your data safe. Share this page with everyone on your team who will use the demo.</p>
+            <p className="lede">What the Echo Spaces demo includes, what to try, and how to keep your data safe. Share this page with everyone on your team who will use the demo.</p>
             <button className="btn ghost copy-btn" type="button" onClick={copyLink}>
               {copied ? <Check size={18} aria-hidden="true" /> : <LinkSimple size={18} aria-hidden="true" />}
               {copied ? 'Link copied' : 'Copy link to this guide'}
@@ -51,7 +52,7 @@ export default function DemoGuide() {
               <Icon as={Warning} size={32} />
               <div>
                 <h2 id="notice-title">Please do not upload sensitive files.</h2>
-                <p>The demo runs in echo-storage's environment, not yours. Use sample files, public images or items you would be comfortable sharing. Do not upload confidential, personal or commercially sensitive material.</p>
+                <p>The demo runs in Echo Spaces' environment, not yours. Use sample files, public images or items you would be comfortable sharing. Do not upload confidential, personal or commercially sensitive material.</p>
                 <p className="notice-small">Demo data may be reset or deleted at any time.</p>
               </div>
             </div>
@@ -100,7 +101,7 @@ export default function DemoGuide() {
           <div className="wrap">
             <div className="card glass guide-cta">
               <h2>Ready for your own deployment?</h2>
-              <p>A licence runs echo-storage in your own cloud, under your domain, scaling with your users and items on your own infrastructure.</p>
+              <p>A licence runs Echo Spaces in your own cloud, under your domain, scaling with your users and items on your own infrastructure.</p>
               <a className="btn" href="/?request=licence#request">Book a licence call</a>
             </div>
           </div>
@@ -109,7 +110,7 @@ export default function DemoGuide() {
 
       <footer>
         <div className="wrap">
-          <span>&copy; 2026 echo-storage</span>
+          <span>&copy; 2026 Echo Spaces</span>
           <a href="/">Back to the main site</a>
         </div>
       </footer>

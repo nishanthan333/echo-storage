@@ -10,7 +10,7 @@ export default function AiSection() {
     <section className="ai" id="ai">
       <div className="wrap">
         <h2>AI when it helps. Off when it doesn't.</h2>
-        <p className="lede">echo-storage uses AI to speed up cataloguing and discovery. Every feature also works without it, so your organisation decides how much AI it uses.</p>
+        <p className="lede">Echo Spaces uses AI to speed up cataloguing and discovery. Every feature also works without it, so your organisation decides how much AI it uses.</p>
 
         <div className="ai-panel glass">
           <div className="ai-head">

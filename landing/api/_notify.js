@@ -1,6 +1,7 @@
 // New-request notification emails via Resend. The leading underscore keeps Vercel from exposing this file as a route.
 const NOTIFY_TO = ['nishanthan@echomuseum.space', 'nishanthan333@gmail.com']; // company + personal
-const EMAIL_FROM = 'echo-storage <requests@send.echomuseum.space>'; // must be on a domain verified in Resend
+const LOGO_URL = 'https://echo-storage-cloud.vercel.app/logo-email.png'; // PNG: email clients don't render SVG
+const EMAIL_FROM = 'Echo Spaces <requests@send.echomuseum.space>'; // must be on a domain verified in Resend
 
 // Site tokens (landing/src/styles.css), inlined because email clients ignore stylesheets and CSS variables
 const C = { bg: '#eef3fb', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#2563eb', teal: '#0e7490', line: '#e2e8f0', tint: '#f3f7fd' };
@@ -47,7 +48,7 @@ export function renderEmail(d, now = new Date()) {
     <tr><td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
         <tr><td style="padding:0 8px 16px;font:600 16px/1 ${FONT};color:${C.text};">
-          <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${C.accent};margin-right:8px;"></span>echo-storage
+          <img src="${LOGO_URL}" width="24" height="24" alt="" style="display:inline-block;vertical-align:middle;margin-right:8px;border:0;">Echo Spaces
         </td></tr>
         <tr><td style="background:${C.card};border:1px solid #dbe5f5;border-radius:24px;overflow:hidden;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
