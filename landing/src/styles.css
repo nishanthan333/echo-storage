@@ -107,8 +107,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 
 /* Why */
 .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 48px; }
-.why-col { border-bottom: 2px solid var(--text); padding-bottom: 28px; }
-.why-col.value { border-color: var(--accent); }
 .why-col h3 { font-size: 1.5rem; margin: 12px 0 8px; }
 .why-col > p { color: var(--muted); }
 .why-col ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; color: var(--muted); }
