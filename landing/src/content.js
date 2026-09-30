@@ -5,6 +5,7 @@ import {
   HardDrives, Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
   TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
 } from '@phosphor-icons/react';
+import teaRecordImg from '../images/tea1.png';
 
 export const threats = [
   { icon: Binary, title: 'Bit rot', body: 'Storage media decays and flips bits. Files corrupt silently until someone opens them years later.', fix: 'Continuous fixity checks' },
@@ -17,6 +18,8 @@ export const threats = [
 
 // Illustrative record for the object model section
 export const exampleRecord = {
+  image: teaRecordImg,
+  imageAlt: 'Vintage tea tins handled with archival gloves, with tea terraces through the window',
   entity: 'Tea packaging design, 1972',
   kind: 'Physical object',
   links: [
