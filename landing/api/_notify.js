@@ -1,5 +1,5 @@
 // New-request notification emails via Resend. The leading underscore keeps Vercel from exposing this file as a route.
-const NOTIFY_TO = 'nishanthan333@gmail.com';
+const NOTIFY_TO = ['nishanthan@echomuseum.space', 'nishanthan333@gmail.com']; // company + personal
 const EMAIL_FROM = 'echo-storage <requests@send.echomuseum.space>'; // must be on a domain verified in Resend
 
 // Site tokens (landing/src/styles.css), inlined because email clients ignore stylesheets and CSS variables
@@ -103,7 +103,7 @@ export async function notify(d) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: EMAIL_FROM, to: [NOTIFY_TO], reply_to: d.email, subject, html, text }),
+      body: JSON.stringify({ from: EMAIL_FROM, to: NOTIFY_TO, reply_to: d.email, subject, html, text }),
     });
     if (!res.ok) console.error('notification email failed:', res.status, await res.text());
   } catch (err) {
