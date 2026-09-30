@@ -6,7 +6,7 @@ const sha256 = async buf =>
 
 // Live SHA-256 demo. Runs entirely in the browser via Web Crypto (needs HTTPS or localhost).
 export default function FixityCard() {
-  const [text, setText] = useState('Field jacket, 1994 season');
+  const [text, setText] = useState('Tea packaging design, 1972');
   const [label, setLabel] = useState('SHA-256 of the text above');
   const [hash, setHash] = useState('');
 

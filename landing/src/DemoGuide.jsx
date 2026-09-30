@@ -55,7 +55,7 @@ export default function DemoGuide() {
             <div className="facts">
               <div className="fact glass"><Icon as={Users} /><strong>Up to {DEMO_LIMITS.users} users</strong><span>Invite your team to try every role</span></div>
               <div className="fact glass"><Icon as={Package} /><strong>Up to {DEMO_LIMITS.items} items</strong><span>Enough to test a real slice of your collection</span></div>
-              <div className="fact glass"><Icon as={CloudCheck} /><strong>Hosted by us</strong><span>No setup needed on your side</span></div>
+              <div className="fact glass"><Icon as={CloudCheck} /><strong>Hosted by us</strong><span>In a cloud region near Sri Lanka, no setup needed</span></div>
             </div>
           </div>
         </section>

@@ -43,7 +43,7 @@ Open it from the Vercel dashboard under **Storage > echo-storage-db**, and updat
 (`new`, `contacted`, `approved`, `rejected`) as you work through them. `demo_terms_at` records when a
 demo requester confirmed the demo guide (no sensitive uploads).
 
-Each new request also emails `nishanthan333@gmail.com` through Resend ([`landing/api/_notify.js`](landing/api/_notify.js), `RESEND_API_KEY`, sent from
+Each new request also emails `nishanthan@echomuseum.space` and `nishanthan333@gmail.com` through Resend ([`landing/api/_notify.js`](landing/api/_notify.js), `RESEND_API_KEY`, sent from
 `send.echomuseum.space`). Reply to the email to reach the requester directly. If sending fails, the request
 is still saved and the error appears in the function logs.
 
@@ -52,6 +52,12 @@ is still saved and the error appears in the function logs.
 `/demo` is a shareable page for demo users: what the demo includes, what to try, how to use each AI feature
 with and without AI, and the notice not to upload sensitive files (the demo runs in our environment).
 Link to it in approval emails. It has a "Copy link" button, and the request form links to it too.
+
+### Company details
+
+Fill in [`landing/src/company.js`](landing/src/company.js) (legal name, registration number, address, phone,
+WhatsApp, email) before launch. Anything left as `null` is hidden, so the footer contacts and the WhatsApp button
+only appear once their values are set.
 
 ### Deploying on Vercel
 

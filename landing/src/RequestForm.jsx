@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle } from '@phosphor-icons/react';
-import { COMPANY_SIZES, INDUSTRIES, HOSTING, PERSONAL_EMAIL_DOMAINS, domainOf } from './options.js';
+import { COMPANY_SIZES, INDUSTRIES, HOSTING, PERSONAL_EMAIL_DOMAINS, DEFAULT_PHONE_PREFIX, domainOf, normalizePhone } from './options.js';
 
 const EMPTY = {
-  request_type: 'demo', full_name: '', job_title: '', email: '', phone: '',
+  request_type: 'demo', full_name: '', job_title: '', email: '', phone: DEFAULT_PHONE_PREFIX,
   company_name: '', company_domain: '', company_size: '', industry: '', hosting: '', use_case: '',
   consent: false, demo_terms: false, website: '',
 };
@@ -113,7 +113,7 @@ export default function RequestForm({ intent }) {
       </fieldset>
       <p className="hint">
         {values.request_type === 'demo'
-          ? 'Up to 5 users and 50 items, free, hosted in our environment. We approve access on request.'
+          ? 'Up to 5 users and 50 items, free, hosted by us in a cloud region near Sri Lanka. We approve access on request.'
           : 'For more than 5 users or 50 items. We will call to walk you through the licence and deployment.'}
       </p>
 
@@ -127,10 +127,10 @@ export default function RequestForm({ intent }) {
       </div>
       <div className="row">
         <Field id="r-email" label="Work email" error={errors.email} hint={personal && 'Looks like a personal address. A work email helps us approve faster.'}>
-          <input type="email" autoComplete="email" placeholder="you@company.com" required {...bind('email')} />
+          <input type="email" autoComplete="email" placeholder="you@company.lk" required {...bind('email')} />
         </Field>
-        <Field id="r-phone" label="Mobile number" error={errors.phone}>
-          <input type="tel" autoComplete="tel" placeholder="+44 7700 900123" required {...bind('phone')} />
+        <Field id="r-phone" label="Mobile number" error={errors.phone} hint="Starts with +94. Replace it with your country code if you're outside Sri Lanka.">
+          <input type="tel" autoComplete="tel" placeholder="+94 77 123 4567" required {...bind('phone')} onBlur={e => set('phone', normalizePhone(e.target.value))} />
         </Field>
       </div>
       <div className="row">
@@ -139,7 +139,7 @@ export default function RequestForm({ intent }) {
         </Field>
         <Field id="r-company_domain" label="Company domain" error={errors.company_domain} hint="Filled in from your email. Edit if needed.">
           <input
-            type="text" inputMode="url" autoCapitalize="none" spellCheck="false" placeholder="company.com" required
+            type="text" inputMode="url" autoCapitalize="none" spellCheck="false" placeholder="company.lk" required
             {...bind('company_domain')}
             onChange={e => { setDomainEdited(true); set('company_domain', e.target.value); }}
           />
@@ -166,7 +166,7 @@ export default function RequestForm({ intent }) {
         </select>
       </Field>
       <Field id="r-use_case" label="What would you like to evaluate?" optional>
-        <textarea rows={3} placeholder="For example: digitising our product archive for the design team." {...bind('use_case')} />
+        <textarea rows={3} placeholder="For example: digitising our garment design archive for the product team." {...bind('use_case')} />
       </Field>
 
       {/* Honeypot: hidden from people and screen readers */}

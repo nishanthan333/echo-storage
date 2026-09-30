@@ -3,6 +3,7 @@ import {
   Scales, TrayArrowDown, MagnifyingGlass, SignOut,
   PenNib, Cube, Factory, Megaphone, Certificate,
   HardDrives, Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
+  TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
 } from '@phosphor-icons/react';
 
 export const threats = [
@@ -16,14 +17,14 @@ export const threats = [
 
 // Illustrative record for the object model section
 export const exampleRecord = {
-  entity: 'Field jacket, 1994 season',
+  entity: 'Tea packaging design, 1972',
   kind: 'Physical object',
   links: [
-    { icon: PenNib, type: 'Design file', label: 'Pattern CAD, revision C' },
-    { icon: Cube, type: '3D prototype', label: 'Scanned production sample' },
-    { icon: Factory, type: 'Production run', label: '1994 manufacturing batch' },
-    { icon: Megaphone, type: 'Campaign', label: 'Autumn catalogue shoot' },
-    { icon: Certificate, type: 'Patent filing', label: 'Seam construction patent' },
+    { icon: PenNib, type: 'Design file', label: 'Original label artwork scan' },
+    { icon: Cube, type: 'Prototype', label: 'Tin caddy sample, 3D scan' },
+    { icon: Factory, type: 'Production run', label: '1972 factory packing batch' },
+    { icon: Megaphone, type: 'Campaign', label: 'Export trade fair display' },
+    { icon: Certificate, type: 'Trademark filing', label: 'Brand mark registration' },
   ],
 };
 
@@ -88,4 +89,22 @@ export const demoChecklist = [
   'Request a deletion, approve it as a second user, then restore it from recovery',
   'Review the audit log of everything your team did',
   'Export your demo items with their metadata and audit history',
+];
+
+// Sri Lankan sectors, in the order shown on the page. `featured` spans two columns, `wide` spans the full row.
+export const industries = [
+  { icon: TShirt, name: 'Apparel and textiles', body: 'Design archives, print and fabric libraries, and every garment linked to its tech pack, production run and buyer.', featured: true },
+  { icon: Leaf, name: 'Tea and plantations', body: 'Brand heritage, packaging history, estate records and export documents in one place.' },
+  { icon: Bank, name: 'Banking and finance', body: 'Tamper-proof records, full audit trails and deletion that stands up to regulators.' },
+  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with views for each business.' },
+  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel heritage, architecture and marketing assets ready for every campaign.' },
+  { icon: Scroll, name: 'Public sector and universities', body: 'Records, manuscripts and research collections. We respond to tenders and can share a capability statement on request.', wide: true },
+];
+
+// "Made for Sri Lanka" points, beside the languages card
+export const localPoints = [
+  { icon: Clock, title: 'Support on Sri Lanka time', body: 'Help from a team working your hours, backed by the 1-year SLA.' },
+  { icon: Receipt, title: 'Priced and invoiced in LKR', body: 'An annual licence in rupees, with purchase orders welcome.' },
+  { icon: FileArrowUp, title: 'Help going digital', body: 'Starting from paper? We help you plan digitisation so your archive arrives ready to preserve.' },
+  { icon: MapPin, title: 'Demo hosted close by', body: 'The free demo runs in a cloud region near Sri Lanka, so it stays quick to use.' },
 ];
