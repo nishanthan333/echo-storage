@@ -43,6 +43,10 @@ Open it from the Vercel dashboard under **Storage > echo-storage-db**, and updat
 (`new`, `contacted`, `approved`, `rejected`) as you work through them. `demo_terms_at` records when a
 demo requester confirmed the demo guide (no sensitive uploads).
 
+Each new request also emails `nishanthan333@gmail.com` through Resend ([`landing/api/_notify.js`](landing/api/_notify.js), `RESEND_API_KEY`, sent from
+`send.echomuseum.space`). Reply to the email to reach the requester directly. If sending fails, the request
+is still saved and the error appears in the function logs.
+
 ### Demo guide
 
 `/demo` is a shareable page for demo users: what the demo includes, what to try, how to use each AI feature
