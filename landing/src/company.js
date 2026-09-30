@@ -5,6 +5,6 @@ export const COMPANY = {
   registrationNo: null,  // e.g. 'PV 00123456'
   address: null,         // e.g. '123 Galle Road, Colombo 03, Sri Lanka'
   phone: null,           // e.g. '+94 11 234 5678'
-  whatsapp: null,        // digits only with country code, e.g. '94771234567'
-  email: null,           // e.g. 'hello@echo-storage.lk'
+  whatsapp: '94773792885', // digits only with country code (+94 77 379 2885)
+  email: 'nishanthan@echomuseum.space',
 };
