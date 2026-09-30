@@ -15,3 +15,21 @@ A production-ready digital preservation system designed to protect institutional
 ## 🛠️ Standards & Compliance
 *   **Metadata Framework:** Native support for **Cataloguing Cultural Objects (CCO)** standards.
 *   **Data Integrity:** Continuous checksum verification and automated migration pathways to guard against format and storage obsolescence.
+
+## Landing page
+
+The marketing site lives in [`landing/`](landing/) (Vite + React).
+
+```bash
+npm --prefix landing install
+npm --prefix landing run dev      # http://localhost:5173
+npm --prefix landing run build    # outputs landing/dist
+```
+
+### Deploying on Vercel
+
+1. In Vercel, **Add New > Project** and import this GitHub repo.
+2. Set **Root Directory** to `landing`. Build settings come from [`landing/vercel.json`](landing/vercel.json).
+3. Deploy. Pushes to `main` go to production; other branches get preview URLs.
+
+Before launch, set the Formspree form ID in `landing/src/WaitlistForm.jsx`.
