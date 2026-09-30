@@ -2,7 +2,7 @@ import {
   Binary, FileX, ClockCounterClockwise, Key, Trash, Stack,
   Scales, TrayArrowDown, MagnifyingGlass, SignOut,
   PenNib, Cube, Factory, Megaphone, Certificate,
-  HardDrives, Flask, Gavel,
+  HardDrives, Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
 } from '@phosphor-icons/react';
 
 export const threats = [
@@ -53,13 +53,39 @@ export const stakeholders = [
   { icon: Megaphone, role: 'Brand and marketing', driver: 'Storytelling', body: 'Instant access to high-resolution heritage assets for faster campaign launches.' },
 ];
 
-// Size bands are placeholders: confirm with the business before launch
-export const tiers = [
-  { name: 'Growth', size: 'Up to 500 employees', body: 'Single-brand companies starting a formal heritage programme.' },
-  { name: 'Enterprise', size: '500 to 5,000 employees', body: 'Multi-department organisations with active design and legal teams.', featured: true },
-  { name: 'Global', size: '5,000+ employees', body: 'Multi-brand groups with collections across regions and business units.' },
+// Every AI feature has a manual equivalent, so AI can be switched off entirely
+export const aiFeatures = [
+  {
+    icon: Tag, title: 'Metadata and tagging',
+    on: 'Suggests titles, descriptions, materials, dates and CCO terms as files arrive. Nothing is saved until a person approves it.',
+    off: 'Catalogue by hand with CCO-structured forms and controlled vocabularies.',
+  },
+  {
+    icon: ChatCircleText, title: 'Search',
+    on: 'Ask in plain language, like "red trainers from the 1990s with patent filings".',
+    off: 'Full-text, fielded and faceted search across every record.',
+  },
+  {
+    icon: ImagesSquare, title: 'Visual similarity',
+    on: 'Find items that look alike, starting from an uploaded image or an existing record.',
+    off: 'Browse through linked records, categories and filters.',
+  },
+  {
+    icon: Scan, title: 'Text from scans and media',
+    on: 'Pulls text from scans, labels and handwriting, and transcripts from audio and video.',
+    off: 'Add transcriptions and notes manually, with full version history.',
+  },
 ];
 
-export const sizeOptions = tiers.map(t => t.size);
-export const hostOptions = ['AWS', 'Microsoft Azure', 'Google Cloud', 'Dedicated hosted environment', 'Not sure yet'];
-export const roleOptions = ['CIO or IT leadership', 'Product design or R&D', 'Legal or compliance', 'Brand or marketing', 'Archivist or heritage manager', 'Other'];
+// Shown on the demo guide page (/demo)
+export const demoChecklist = [
+  'Upload items by drag-and-drop or bulk upload, and watch malware scanning and checksums run',
+  "Re-verify an item's SHA-256 fingerprint to see fixity checking in action",
+  'Catalogue items with CCO fields and controlled vocabularies',
+  'Link an object to its design files, campaigns and documents',
+  'Search with full-text, fielded and faceted filters',
+  'Give your team roles and department-specific views',
+  'Request a deletion, approve it as a second user, then restore it from recovery',
+  'Review the audit log of everything your team did',
+  'Export your demo items with their metadata and audit history',
+];
