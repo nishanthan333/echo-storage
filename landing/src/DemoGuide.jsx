@@ -3,6 +3,7 @@ import { Archive, Warning, Users, Package, CloudCheck, Sparkle, Power, LinkSimpl
 import { Icon, CheckList } from './ui.jsx';
 import { aiFeatures, demoChecklist } from './content.js';
 import { DEMO_LIMITS } from './options.js';
+import demoImg from '../images/industrial.jpg';
 
 // Shareable page for approved and prospective demo users: /demo
 export default function DemoGuide() {
@@ -31,6 +32,7 @@ export default function DemoGuide() {
       <main id="main" className="guide">
         <section className="guide-hero">
           <div className="wrap">
+            <div>
             <h1>Your demo guide</h1>
             <p className="lede">What the echo-storage demo includes, what to try, and how to keep your data safe. Share this page with everyone on your team who will use the demo.</p>
             <button className="btn ghost copy-btn" type="button" onClick={copyLink}>
@@ -38,6 +40,8 @@ export default function DemoGuide() {
               {copied ? 'Link copied' : 'Copy link to this guide'}
             </button>
             <span className="sr" role="status">{copied ? 'Link copied to clipboard' : ''}</span>
+            </div>
+            <img className="guide-img" src={demoImg} alt="Sample items for a demo: an archive box, a fabric swatch, a design sketch and a padlock" width="1168" height="784" decoding="async" />
           </div>
         </section>
 

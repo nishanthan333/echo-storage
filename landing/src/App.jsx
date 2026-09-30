@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Archive, ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
-  Package, Files, Graph, TreeStructure, ListChecks, Users, Image, LinkSimple, Eye,
+  Package, Files, Graph, TreeStructure, ListChecks, Users, LinkSimple, Eye,
   UserCheck, EnvelopeSimple, LockKey, Key, ClockClockwise, Translate, WhatsappLogo, Phone, MapPin,
 } from '@phosphor-icons/react';
 import FixityCard from './FixityCard.jsx';
@@ -10,6 +10,12 @@ import { Icon, CheckList } from './ui.jsx';
 import RequestForm, { CTA } from './RequestForm.jsx';
 import { threats, exampleRecord, pillars, stakeholders, industries, localPoints } from './content.js';
 import { COMPANY } from './company.js';
+import teamsImg from '../images/office.jpg';
+import riskImg from '../images/banking.png';
+import valueImg from '../images/apperal2.jpg';
+import manuscriptsImg from '../images/tourism.png';
+import linkedObjectImg from '../images/hospitality.png';
+import exportImg from '../images/apperal3.png';
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 
 export default function App() {
@@ -72,6 +78,7 @@ export default function App() {
             <p className="lede">Traditional archives store records for compliance and little else. echo-storage manages historically significant items as living resources that every department can use.</p>
             <div className="why-grid">
               <div className="why-col">
+                <img className="why-img" src={riskImg} alt="Rows of grey archive boxes on mobile shelving in a secure records room" width="1408" height="768" loading="lazy" decoding="async" />
                 <Icon as={ShieldCheck} />
                 <h3>Reduce risk</h3>
                 <p>Immutable, tamper-proof records that stand up to scrutiny.</p>
@@ -82,6 +89,7 @@ export default function App() {
                 </ul>
               </div>
               <div className="why-col value">
+                <img className="why-img" src={valueImg} alt="Fabric swatches, pattern sheets and a garment design on screen in an apparel design studio" width="1168" height="784" loading="lazy" decoding="async" />
                 <Icon as={Lightbulb} />
                 <h3>Create value</h3>
                 <p>An inspiration engine for the teams building what comes next.</p>
@@ -139,9 +147,11 @@ export default function App() {
                 <div><Icon as={Eye} /><div><h3>Visual discovery for R&amp;D</h3><p>Dimensions, materials and techniques sit beside high-resolution media, so teams explore past designs without handling fragile originals.</p></div></div>
                 <div><Icon as={Graph} /><div><h3>One home for every department</h3><p>Archival records and object-based collections share one framework, so knowledge stops living in silos.</p></div></div>
               </div>
+              <img className="objects-img" src={linkedObjectImg} alt="Architectural drawings, a building model and archive photographs of the same hotel laid out together" width="1408" height="768" loading="lazy" decoding="async" />
             </div>
             <div className="record glass" aria-label="Example of a linked object record">
               <p className="record-tag">Example record</p>
+              <img className="record-img" src={exampleRecord.image} alt={exampleRecord.imageAlt} width="1408" height="768" loading="lazy" decoding="async" />
               <div className="entity">
                 <Icon as={Package} size={28} />
                 <div><strong>{exampleRecord.entity}</strong><small>{exampleRecord.kind}</small></div>
@@ -188,6 +198,7 @@ export default function App() {
         <section className="local" id="sri-lanka">
           <div className="wrap">
             <div className="languages glass">
+              <img className="card-img" src={manuscriptsImg} alt="Palm-leaf manuscripts being digitised under a copy stand camera" width="1408" height="768" loading="lazy" decoding="async" />
               <Icon as={Translate} size={32} />
               <h2>Catalogue in Sinhala, Tamil and English.</h2>
               <p>Records, metadata and search work in all three languages, so collections are described the way your teams read and write.</p>
@@ -244,10 +255,7 @@ export default function App() {
             <h2>One source of truth for every team.</h2>
             <p className="lede">Marketing gets instant access to campaign imagery while legal keeps strict control of rights and usage. Same platform, different views.</p>
             <div className="who-band">
-              {/* TODO photo: corporate archive or design studio, 2400x1100 */}
-              <div className="photo" role="img" aria-label="Photo placeholder: corporate archive or design studio">
-                <div><Icon as={Image} size={32} />Photo: corporate archive or design studio<br />2400 x 1100</div>
-              </div>
+              <img className="band-img" src={teamsImg} alt="A corporate archive with grey storage boxes, a garment on a dress form and a design on screen" width="1168" height="784" loading="lazy" decoding="async" />
               <div className="who-tiles">
                 {stakeholders.map(s => (
                   <article className="who-tile glass" key={s.role}>
@@ -301,6 +309,8 @@ export default function App() {
 
         <section className="exit">
           <div className="wrap">
+            <div className="exit-band">
+            <img className="exit-img" src={exportImg} alt="An archive box, a tea tin, a folded textile and a palm-leaf fragment laid out neatly" width="1408" height="768" loading="lazy" decoding="async" />
             <div className="card glass">
               <h2>You can leave at any time. With everything.</h2>
               <p>It already runs in your cloud. One export packages your entire corpus in an open format, ready for whatever system comes next.</p>
@@ -311,6 +321,7 @@ export default function App() {
                 <li><Icon as={ListChecks} size={18} />Audit logs</li>
                 <li><Icon as={Users} size={18} />Permissions</li>
               </ul>
+            </div>
             </div>
           </div>
         </section>
