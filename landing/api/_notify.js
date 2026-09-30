@@ -15,7 +15,7 @@ export function renderEmail(d, now = new Date()) {
   const label = isDemo ? 'Demo request' : 'Licence call request';
   const wants = isDemo ? 'wants free demo access' : 'wants to book a licence call';
   const first = d.full_name.split(' ')[0];
-  const when = now.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
+  const when = now.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Colombo' }) + ' Sri Lanka time';
 
   const tel = d.phone.replace(/[^\d+]/g, '');
   const link = (href, v) => `<a href="${esc(href)}" style="color:${C.accent};text-decoration:none;">${esc(v)}</a>`;

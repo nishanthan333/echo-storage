@@ -53,6 +53,12 @@ is still saved and the error appears in the function logs.
 with and without AI, and the notice not to upload sensitive files (the demo runs in our environment).
 Link to it in approval emails. It has a "Copy link" button, and the request form links to it too.
 
+### Company details
+
+Fill in [`landing/src/company.js`](landing/src/company.js) (legal name, registration number, address, phone,
+WhatsApp, email) before launch. Anything left as `null` is hidden, so the footer contacts and the WhatsApp button
+only appear once their values are set.
+
 ### Deploying on Vercel
 
 The project uses **Root Directory** `landing`; build settings come from [`landing/vercel.json`](landing/vercel.json).

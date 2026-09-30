@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { COMPANY_SIZES, INDUSTRIES, HOSTING, REQUEST_TYPES } from '../src/options.js';
+import { COMPANY_SIZES, INDUSTRIES, HOSTING, REQUEST_TYPES, normalizePhone } from '../src/options.js';
 import { notify } from './_notify.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -15,7 +15,7 @@ export function validate(input) {
     full_name: str('full_name'),
     job_title: str('job_title'),
     email: str('email').toLowerCase(),
-    phone: str('phone', 40),
+    phone: normalizePhone(str('phone', 40)),
     company_name: str('company_name'),
     company_domain: str('company_domain').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''),
     company_size: str('company_size'),
@@ -28,11 +28,12 @@ export function validate(input) {
   if (!(data.request_type in REQUEST_TYPES)) errors.request_type = 'Choose demo access or a licence call.';
   if (!data.full_name) errors.full_name = 'Enter your full name.';
   if (!data.job_title) errors.job_title = 'Enter your job title.';
-  if (!EMAIL.test(data.email)) errors.email = 'Enter a valid work email, like name@company.com.';
+  if (!EMAIL.test(data.email)) errors.email = 'Enter a valid work email, like name@company.lk.';
   const digits = data.phone.replace(/\D/g, '');
-  if (!/^\+?[\d\s().-]+$/.test(data.phone) || digits.length < 7 || digits.length > 15) errors.phone = 'Enter a mobile number with country code, like +44 7700 900123.';
+  if (!/^\+[\d\s().-]+$/.test(data.phone) || digits.length < 7 || digits.length > 15) errors.phone = 'Enter a mobile number with its country code, like +94 77 123 4567.';
+  else if (data.phone.startsWith('+94') && digits.length !== 11) errors.phone = 'Sri Lankan numbers have 9 digits after +94, like +94 77 123 4567.';
   if (!data.company_name) errors.company_name = 'Enter your company name.';
-  if (!DOMAIN.test(data.company_domain)) errors.company_domain = 'Enter your company domain, like company.com.';
+  if (!DOMAIN.test(data.company_domain)) errors.company_domain = 'Enter your company domain, like company.lk.';
   if (!COMPANY_SIZES.includes(data.company_size)) errors.company_size = 'Choose your company size.';
   if (data.industry && !INDUSTRIES.includes(data.industry)) errors.industry = 'Choose an industry from the list.';
   if (data.hosting && !HOSTING.includes(data.hosting)) errors.hosting = 'Choose a hosting option from the list.';

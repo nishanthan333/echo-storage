@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
-  Archive, ShieldCheck, Lightbulb, Globe, Buildings, Code, ArrowRight,
+  Archive, ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
   Package, Files, Graph, TreeStructure, ListChecks, Users, Image, LinkSimple, Eye,
-  UserCheck, EnvelopeSimple, LockKey,
+  UserCheck, EnvelopeSimple, LockKey, Key, ClockClockwise, Translate, WhatsappLogo, Phone, MapPin,
 } from '@phosphor-icons/react';
 import FixityCard from './FixityCard.jsx';
 import AiSection from './AiSection.jsx';
 import { Icon, CheckList } from './ui.jsx';
 import RequestForm, { CTA } from './RequestForm.jsx';
-import { threats, exampleRecord, pillars, stakeholders } from './content.js';
+import { threats, exampleRecord, pillars, stakeholders, industries, localPoints } from './content.js';
+import { COMPANY } from './company.js';
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
         <header className="nav glass">
           <a className="logo" href="#top"><Icon as={Archive} size={20} />echo-storage</a>
           <nav aria-label="Primary">
+            <a href="#industries">Industries</a>
             <a href="#platform">Platform</a>
             <a href="#ai">AI</a>
             <a href="#deploy">Deployment</a>
@@ -52,10 +54,10 @@ export default function App() {
           <div className="wrap">
             <div>
               <h1>Heritage, preserved and <span>put to work.</span></h1>
-              <p className="lede">A white-label collections management and preservation platform that runs in your cloud, under your domain.</p>
+              <p className="lede">A white-label collections management and preservation platform for Sri Lankan enterprises, running securely in your own cloud.</p>
               <form className="pill-form glass" onSubmit={onHeroSubmit}>
                 <label className="sr" htmlFor="hero-email">Work email</label>
-                <input id="hero-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required />
+                <input id="hero-email" name="email" type="email" autoComplete="email" placeholder="you@company.lk" required />
                 <button className="btn" type="submit">{CTA.demo}</button>
               </form>
               <p className="hero-note">Free for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items.</p>
@@ -88,6 +90,24 @@ export default function App() {
                   <li><strong>Brand storytelling.</strong> Heritage assets ready the moment a campaign needs them.</li>
                 </ul>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="industries">
+          <div className="wrap">
+            <h2>Built for Sri Lanka's leading industries.</h2>
+            <p className="lede">From apparel design archives to tea heritage and banking records, echo-storage fits the collections Sri Lankan organisations already hold.</p>
+            <div className="industries">
+              {industries.map(i => (
+                <article key={i.name} className={`industry glass${i.featured ? ' featured' : ''}${i.wide ? ' wide' : ''}`}>
+                  <Icon as={i.icon} size={i.featured ? 32 : 22} />
+                  <div>
+                    <h3>{i.name}</h3>
+                    <p>{i.body}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -165,22 +185,46 @@ export default function App() {
           </div>
         </section>
 
+        <section className="local" id="sri-lanka">
+          <div className="wrap">
+            <div className="languages glass">
+              <Icon as={Translate} size={32} />
+              <h2>Catalogue in Sinhala, Tamil and English.</h2>
+              <p>Records, metadata and search work in all three languages, so collections are described the way your teams read and write.</p>
+              <ul className="scripts" aria-label="Example search in three languages">
+                <li lang="si">තේ ලේබලය</li>
+                <li lang="ta">தேயிலை லேபிள்</li>
+                <li lang="en">Tea label</li>
+              </ul>
+            </div>
+            <div>
+              <h2>Made for how Sri Lankan teams work.</h2>
+              <div className="points">
+                {localPoints.map(pt => (
+                  <div key={pt.title}><Icon as={pt.icon} /><div><h3>{pt.title}</h3><p>{pt.body}</p></div></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="deploy" id="deploy">
           <div className="wrap">
             <div>
-              <p className="eyebrow">Self-hosted and white-label</p>
-              <h2>Runs in your cloud, under your name.</h2>
-              <p className="lede">echo-storage is licensed and deployed into your own infrastructure. No third-party SaaS in the middle, and no back doors.</p>
+              <p className="eyebrow">Your cloud, secured</p>
+              <h2>Runs in your cloud account, secured by your provider.</h2>
+              <p className="lede">echo-storage deploys into your own AWS, Azure or Google Cloud account and is built on the security services your provider already runs. No third-party SaaS in the middle.</p>
               <div className="points">
-                <div><Icon as={Globe} /><div><h3>Your domain, your brand</h3><p>Hosted under your corporate domain, so teams see your platform, not ours.</p></div></div>
-                <div><Icon as={Buildings} /><div><h3>Absolute data sovereignty</h3><p>You own 100% of your master files, databases and audit logs. No multi-tenant data mingling.</p></div></div>
+                <div><Icon as={Key} /><div><h3>Provider-managed security</h3><p>Encryption keys in AWS KMS, Azure Key Vault or Google Cloud KMS, with private networking and your cloud's own identity and access controls.</p></div></div>
+                <div><Icon as={ClockClockwise} /><div><h3>Backups and availability built in</h3><p>Managed backups and multi-zone deployment from your provider keep the archive running through failures.</p></div></div>
+                <div><Icon as={Globe} /><div><h3>Your account, your domain</h3><p>Master files, databases and audit logs stay in your account, under your corporate domain. No multi-tenant data mingling.</p></div></div>
                 <div><Icon as={Code} /><div><h3>Deployed as code</h3><p>A Terraform or OpenTofu deployment your IT team can review, version and repeat.</p></div></div>
               </div>
             </div>
             <div className="targets glass">
               <h3>Deploy on</h3>
               <div className="clouds">
-                <span>AWS</span><span>Microsoft Azure</span><span>Google Cloud</span><span>Dedicated isolated hosting</span>
+                <span>AWS</span><span>Microsoft Azure</span><span>Google Cloud</span>
               </div>
               <div className="tooling">
                 {['docker', 'terraform', 'opentofu'].map(slug => (
@@ -190,7 +234,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <p className="note">Packaged as Docker containers, so it runs wherever your organisation already runs infrastructure.</p>
+              <p className="note">Packaged as Docker containers and deployed with your provider's managed services, so it scales with your organisation.</p>
             </div>
           </div>
         </section>
@@ -244,10 +288,10 @@ export default function App() {
                 <p className="price">One flat price</p>
                 <p className="plan-note">The same licence for every organisation, for more than {DEMO_LIMITS.users} users or {DEMO_LIMITS.items} items</p>
                 <CheckList items={[
-                  'Scales with your users and items on your own infrastructure',
-                  'Self-hosted in your cloud, under your domain',
-                  'White-label, with full data sovereignty',
-                  '1-year technical assistance and maintenance SLA',
+                  'Scales with your users and items in your own cloud',
+                  'Deployed into AWS, Azure or Google Cloud, under your domain',
+                  'Annual licence priced and invoiced in LKR, purchase orders welcome',
+                  '1-year technical assistance and maintenance SLA, on Sri Lanka time',
                 ]} />
                 <a className="btn light" {...ctaLink('licence')}>{CTA.licence}</a>
               </article>
@@ -289,10 +333,25 @@ export default function App() {
 
       <footer>
         <div className="wrap">
-          <span>&copy; 2026 echo-storage</span>
-          <span>Self-hosted collections management and digital preservation.</span>
+          <div className="footer-brand">
+            <span>&copy; 2026 {COMPANY.legalName || 'echo-storage'}</span>
+            <span>Collections management and digital preservation for Sri Lanka.</span>
+            {COMPANY.registrationNo && <span>Company registration {COMPANY.registrationNo}</span>}
+          </div>
+          <ul className="footer-contact">
+            {COMPANY.address && <li><Icon as={MapPin} size={16} />{COMPANY.address}</li>}
+            {COMPANY.phone && <li><Icon as={Phone} size={16} /><a href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`}>{COMPANY.phone}</a></li>}
+            {COMPANY.email && <li><Icon as={EnvelopeSimple} size={16} /><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>}
+          </ul>
         </div>
       </footer>
+
+      {COMPANY.whatsapp && (
+        <a className="whatsapp" href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent('Hi, I would like to know more about echo-storage.')}`} target="_blank" rel="noopener">
+          <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
+          <span>Chat on WhatsApp</span>
+        </a>
+      )}
     </>
   );
 }
