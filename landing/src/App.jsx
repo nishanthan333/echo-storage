@@ -1,35 +1,34 @@
+import { useEffect, useState } from 'react';
 import {
-  Archive, ShieldCheck, Lightbulb, Check, Globe, Buildings, Code,
-  Headset, Wrench, Package, Files, Graph, TreeStructure, ListChecks, Users, Image, LinkSimple, Eye,
+  Archive, ShieldCheck, Lightbulb, Globe, Buildings, Code, ArrowRight,
+  Package, Files, Graph, TreeStructure, ListChecks, Users, Image, LinkSimple, Eye,
+  UserCheck, EnvelopeSimple, LockKey,
 } from '@phosphor-icons/react';
 import FixityCard from './FixityCard.jsx';
-import WaitlistForm from './WaitlistForm.jsx';
-import { threats, exampleRecord, pillars, stakeholders, tiers, sizeOptions, hostOptions, roleOptions } from './content.js';
-
-const Icon = ({ as: I, size = 22, ...rest }) => <I className="ic" size={size} aria-hidden="true" {...rest} />;
-
-function CheckList({ items }) {
-  return (
-    <ul>
-      {items.map(item => <li key={item}><Icon as={Check} size={17} />{item}</li>)}
-    </ul>
-  );
-}
-
-function Select({ id, name, label, options }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} name={name} defaultValue="">
-        <option value="">Select one</option>
-        {options.map(o => <option key={o}>{o}</option>)}
-      </select>
-    </div>
-  );
-}
+import AiSection from './AiSection.jsx';
+import { Icon, CheckList } from './ui.jsx';
+import RequestForm, { CTA } from './RequestForm.jsx';
+import { threats, exampleRecord, pillars, stakeholders } from './content.js';
+import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 
 export default function App() {
   const { govern, acquire, discover, exit } = pillars;
+  // Lets any CTA preselect the request type (and the hero prefill the email) in the request form
+  const [intent, setIntent] = useState({ type: 'demo', email: '', n: 0 });
+  const request = (type, email = '') => setIntent(i => ({ type, email, n: i.n + 1 }));
+  const ctaLink = type => ({ href: '#request', onClick: () => request(type) });
+
+  // Links from other pages (e.g. /demo) can preselect the form: /?request=licence#request
+  useEffect(() => {
+    const type = new URLSearchParams(location.search).get('request');
+    if (type in REQUEST_TYPES) request(type);
+  }, []);
+
+  function onHeroSubmit(e) {
+    e.preventDefault();
+    request('demo', new FormData(e.currentTarget).get('email'));
+    document.getElementById('request').scrollIntoView();
+  }
 
   return (
     <>
@@ -40,11 +39,11 @@ export default function App() {
           <a className="logo" href="#top"><Icon as={Archive} size={20} />echo-storage</a>
           <nav aria-label="Primary">
             <a href="#platform">Platform</a>
+            <a href="#ai">AI</a>
             <a href="#deploy">Deployment</a>
-            <a href="#teams">Teams</a>
             <a href="#pricing">Pricing</a>
           </nav>
-          <a className="btn" href="#join">Join the waitlist</a>
+          <a className="btn" {...ctaLink('demo')}>{CTA.demo}</a>
         </header>
       </div>
 
@@ -54,10 +53,12 @@ export default function App() {
             <div>
               <h1>Heritage, preserved and <span>put to work.</span></h1>
               <p className="lede">A white-label collections management and preservation platform that runs in your cloud, under your domain.</p>
-              <WaitlistForm className="pill-form glass" source="hero">
+              <form className="pill-form glass" onSubmit={onHeroSubmit}>
                 <label className="sr" htmlFor="hero-email">Work email</label>
                 <input id="hero-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required />
-              </WaitlistForm>
+                <button className="btn" type="submit">{CTA.demo}</button>
+              </form>
+              <p className="hero-note">Free for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items.</p>
             </div>
             <FixityCard />
           </div>
@@ -133,6 +134,8 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <AiSection />
 
         <section id="platform">
           <div className="wrap">
@@ -218,25 +221,36 @@ export default function App() {
         <section id="pricing">
           <div className="wrap">
             <p className="eyebrow">Pricing</p>
-            <h2>Licensed by the size of your organisation.</h2>
-            <p className="lede">Every licence includes the full platform. You never pay us for storage, because the data lives in your own cloud.</p>
-            <div className="tiers glass">
-              {tiers.map(t => (
-                <div className={`tier${t.featured ? ' mid' : ''}`} key={t.name}>
-                  <h3>{t.name}</h3>
-                  <p className="size">{t.size}</p>
-                  <p>{t.body}</p>
+            <h2>Start free. License when you are ready.</h2>
+            <p className="lede">Try the full platform with a free demo. When you need more, one flat-price licence covers your whole organisation.</p>
+            <div className="plans">
+              <article className="plan glass">
+                <h3>Demo</h3>
+                <p className="price">Free</p>
+                <p className="plan-note">Hosted by us. Access on request.</p>
+                <CheckList items={[
+                  `Up to ${DEMO_LIMITS.users} users and ${DEMO_LIMITS.items} stored items`,
+                  'Every feature, including AI',
+                  'Try each AI feature with AI switched off',
+                  'Runs in our environment, so use sample or non-sensitive files',
+                ]} />
+                <div className="plan-actions">
+                  <a className="btn" {...ctaLink('demo')}>{CTA.demo}</a>
+                  <a className="text-link" href="/demo">Read the demo guide<ArrowRight size={16} aria-hidden="true" /></a>
                 </div>
-              ))}
-            </div>
-            <div className="included glass">
-              <div><Icon as={Check} /><div><h3>The full platform</h3><p>All four pillars, the object model and white-labelling in every tier.</p></div></div>
-              <div><Icon as={Headset} /><div><h3>1-year support SLA</h3><p>Technical assistance and maintenance for a smooth rollout and a stable system.</p></div></div>
-              <div><Icon as={Wrench} /><div><h3>Your team in control</h3><p>Run the platform independently, with our engineers on call when you need them.</p></div></div>
-            </div>
-            <div className="price-cta glass">
-              <p><strong>Founding customers get early pricing.</strong> Tell us your size and we will send a quote.</p>
-              <a className="btn" href="#join">Join the waitlist</a>
+              </article>
+              <article className="plan glass featured">
+                <h3>Licence</h3>
+                <p className="price">One flat price</p>
+                <p className="plan-note">The same licence for every organisation, for more than {DEMO_LIMITS.users} users or {DEMO_LIMITS.items} items</p>
+                <CheckList items={[
+                  'Scales with your users and items on your own infrastructure',
+                  'Self-hosted in your cloud, under your domain',
+                  'White-label, with full data sovereignty',
+                  '1-year technical assistance and maintenance SLA',
+                ]} />
+                <a className="btn light" {...ctaLink('licence')}>{CTA.licence}</a>
+              </article>
             </div>
           </div>
         </section>
@@ -257,30 +271,18 @@ export default function App() {
           </div>
         </section>
 
-        <section className="join" id="join">
+        <section className="join" id="request">
           <div className="wrap">
             <div>
-              <h2>Become a founding customer.</h2>
-              <p className="lede">We are working with a small group of early organisations to shape echo-storage. Join the waitlist for early access, founding pricing and a walkthrough with our team.</p>
+              <h2>Try echo-storage with your own collection.</h2>
+              <p className="lede">Request a free demo for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items. Need more? Choose a licence call and we will walk you through the licence and deployment.</p>
+              <div className="points">
+                <div><Icon as={UserCheck} /><div><h3>Reviewed by a person</h3><p>We check every request so demo access goes to real organisations.</p></div></div>
+                <div><Icon as={EnvelopeSimple} /><div><h3>Access by email</h3><p>Approved teams receive their demo login at the work email they provide.</p></div></div>
+                <div><Icon as={LockKey} /><div><h3>Your details stay private</h3><p>We only use this information to handle your request.</p></div></div>
+              </div>
             </div>
-            <div>
-              <WaitlistForm className="glass" source="join-form">
-                <div className="field">
-                  <label htmlFor="j-email">Work email</label>
-                  <input id="j-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required />
-                </div>
-                <div className="field">
-                  <label htmlFor="j-org">Company</label>
-                  <input id="j-org" name="company" type="text" autoComplete="organization" placeholder="e.g. Northwind Apparel" />
-                </div>
-                <div className="row">
-                  <Select id="j-size" name="size" label="Organisation size" options={sizeOptions} />
-                  <Select id="j-host" name="hosting" label="Where would you host it?" options={hostOptions} />
-                </div>
-                <Select id="j-role" name="role" label="Your role" options={roleOptions} />
-              </WaitlistForm>
-              <p className="fine">We will only use your details to contact you about echo-storage.</p>
-            </div>
+            <RequestForm intent={intent} />
           </div>
         </section>
       </main>
