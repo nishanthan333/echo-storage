@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { COMPANY_SIZES, INDUSTRIES, HOSTING, REQUEST_TYPES } from '../src/options.js';
+import { notify } from './_notify.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -69,5 +70,6 @@ export async function POST(request) {
     return json({ error: 'We could not save your request. Please try again in a moment.' }, 500);
   }
 
+  await notify(data);
   return json({ ok: true }, 201);
 }
