@@ -26,6 +26,14 @@ export default function App() {
   const request = (type, email = '') => setIntent(i => ({ type, email, n: i.n + 1 }));
   const ctaLink = type => ({ href: '#request', onClick: () => request(type) });
 
+  // Hide the floating WhatsApp button while the request form is on screen, so it never covers the fields
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([entry]) => setFormInView(entry.isIntersecting), { threshold: 0.15 });
+    io.observe(document.getElementById('request'));
+    return () => io.disconnect();
+  }, []);
+
   // Links from other pages (e.g. /demo) can preselect the form: /?request=licence#request
   useEffect(() => {
     const type = new URLSearchParams(location.search).get('request');
@@ -107,7 +115,7 @@ export default function App() {
           <div className="wrap">
             <h2>Built for Sri Lanka's leading industries.</h2>
             <p className="lede">From apparel design archives to tea heritage and banking records, Echo Spaces fits the collections Sri Lankan organisations already hold.</p>
-            <div className="industries">
+            <div className="industries" tabIndex={0} role="region" aria-label="Industries">
               {industries.map(i => (
                 <article key={i.name} className={`industry glass${i.featured ? ' featured' : ''}${i.wide ? ' wide' : ''}`}>
                   <Icon as={i.icon} size={i.featured ? 32 : 22} />
@@ -172,7 +180,7 @@ export default function App() {
           <div className="wrap">
             <h2>Four pillars, no shortcuts.</h2>
             <p className="lede">The operational foundations every enterprise collection needs, built in from day one.</p>
-            <div className="bento">
+            <div className="bento" tabIndex={0} role="region" aria-label="Platform pillars">
               <article className="tile glass big">
                 <Icon as={govern.icon} size={36} />
                 <h3>{govern.title}</h3>
@@ -257,7 +265,7 @@ export default function App() {
             <p className="lede">Marketing gets instant access to campaign imagery while legal keeps strict control of rights and usage. Same platform, different views.</p>
             <div className="who-band">
               <img className="band-img" src={teamsImg} alt="A corporate archive with grey storage boxes, a garment on a dress form and a design on screen" width="1168" height="784" loading="lazy" decoding="async" />
-              <div className="who-tiles">
+              <div className="who-tiles" tabIndex={0} role="region" aria-label="Teams">
                 {stakeholders.map(s => (
                   <article className="who-tile glass" key={s.role}>
                     <Icon as={s.icon} />
@@ -359,7 +367,7 @@ export default function App() {
         </div>
       </footer>
 
-      {COMPANY.whatsapp && (
+      {COMPANY.whatsapp && !formInView && (
         <a className="whatsapp" href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent('Hi, I would like to know more about Echo Spaces.')}`} target="_blank" rel="noopener">
           <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
           <span>Chat on WhatsApp</span>
