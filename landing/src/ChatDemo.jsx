@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sparkle, LockKey, Pause, Play, FileText, Warning, X, CheckCircle } from '@phosphor-icons/react';
+import { Sparkle, LockKey, Pause, Play, FileText, Warning, X, CheckCircle, Copy, Check } from '@phosphor-icons/react';
 
 // How long each kind of step waits before it appears (ms)
-const WAIT = { question: 400, nextQuestion: 1800, searching: 800, found: 1600, table: 600, charts: 600, flag: 1300, bullets: 1500, sources: 800 };
+const WAIT = { question: 400, nextQuestion: 1800, searching: 800, found: 1600, table: 600, charts: 600, flag: 1300, bullets: 1500, email: 900, sources: 800 };
 const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Flatten a chat script into the wait before each reveal step
@@ -108,7 +108,8 @@ export default function ChatDemo({ chat }) {
 }
 
 function Block({ block, cls }) {
-  if (block.type === 'flag') return <p className={cls + ' chat-flag'}><Warning size={18} weight="fill" aria-hidden="true" /><span>* {block.text}</span></p>;
+  if (block.type === 'flag') return <p className={cls + ' chat-flag'}><Warning size={18} weight="fill" aria-hidden="true" /><span>{block.text}</span></p>;
+  if (block.type === 'email') return <EmailDraft email={block} cls={cls} />;
   if (block.type === 'bullets') return <ul className={cls + ' chat-bullets'}>{block.items.map((b, i) => <li key={b} style={{ '--i': i }}>{b}</li>)}</ul>;
   if (block.type === 'charts') return <div className={cls + ' chat-charts'}>{block.charts.map(c => c.kind === 'line' ? <LineChart key={c.title} c={c} /> : <BarChart key={c.title} c={c} />)}</div>;
   const lastCol = block.columns.length - 1;
@@ -130,6 +131,42 @@ function Block({ block, cls }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+// A drafted email the visitor can copy into their own email app
+function EmailDraft({ email, cls }) {
+  // '' | 'copied' | 'selected' (clipboard blocked, so the draft is selected for copying by hand)
+  const [state, setState] = useState('');
+  const bodyRef = useRef(null);
+  const shortcut = /Mac|iP/.test(navigator.platform) ? '⌘C' : 'Ctrl+C';
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(`Subject: ${email.subject}\n\n${email.body.join('\n\n')}`);
+      setState('copied');
+    } catch {
+      getSelection().selectAllChildren(bodyRef.current);
+      setState('selected');
+    }
+    setTimeout(() => setState(''), 4000);
+  }
+
+  return (
+    <div className={cls + ' chat-email'}>
+      <div className="email-head">
+        <dl>
+          <div><dt>To</dt><dd>{email.to}</dd></div>
+          <div><dt>Subject</dt><dd>{email.subject}</dd></div>
+        </dl>
+        <button type="button" className="email-copy" onClick={copy}>
+          {state === 'copied' ? <Check size={16} weight="bold" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          {state === 'copied' ? 'Copied' : state === 'selected' ? 'Press ' + shortcut : 'Copy'}
+        </button>
+        <span className="sr" role="status">{state === 'copied' ? 'Email copied to clipboard' : state === 'selected' ? `Email selected. Press ${shortcut} to copy it.` : ''}</span>
+      </div>
+      <div className="email-body" ref={bodyRef}>{email.body.map(p => <p key={p}>{p}</p>)}</div>
     </div>
   );
 }

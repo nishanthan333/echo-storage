@@ -136,10 +136,11 @@ export const askJourneys = [
   },
 ];
 
-// Scripted chats on /ask, shown side by side. Every company, supplier, figure and document here is invented.
+// Scripted chats on /ask, shown in one row. Every company, supplier, figure and document here is invented.
 // Each turn reveals its blocks in order. A source's excerpt is split around the cited passage, which the preview highlights.
 const YEARS_15_20 = ['2015', '2016', '2017', '2018', '2019', '2020'];
 const YEARS_21_25 = ['2021', '2022', '2023', '2024', '2025'];
+const QUARTERS_24_26 = ['Q4 24', 'Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26', 'Q2 26', 'Q3 26'];
 
 export const askChats = [
   {
@@ -164,7 +165,7 @@ export const askChats = [
               { cells: ['Verdell Biofilms', '2020', { badge: 'Plant-based', tone: 'green', text: 'Compostable cellulose film' }, '52.8M'] },
             ],
           },
-          { type: 'flag', text: "Laminor Lanka's 2016 contract has no cap on product recall costs. It is the only uncapped clause in the five." },
+          { type: 'flag', text: "* Laminor Lanka's 2016 contract has no cap on product recall costs. It is the only uncapped clause in the five." },
         ],
         sources: [
           { title: 'Supply agreement, Polvane Packaging', meta: '2015 · page 11, clause 14.2', before: "The Supplier's total liability under this Agreement shall not exceed ", cited: 'LKR 18,500,000 in any contract year', after: ', save for liability arising from fraud or wilful default.' },
@@ -261,6 +262,68 @@ export const askChats = [
           { title: 'EU buyer letter: Supplier requirements', meta: '2022 · page 1', before: 'From the 2023 season, all suppliers must provide ', cited: 'verified emissions data for every trim and component', after: ', to support our reporting under the EU Corporate Sustainability Reporting Directive.' },
           { title: 'Emissions audit, Verda Trims', meta: '2023 · page 6', before: 'Recycled polyester buttons: ', cited: '1.9 kg CO₂e per 1,000 buttons, a 54% reduction against the resin baseline', after: '.' },
           { title: 'Board minutes', meta: 'September 2024 · item 4', before: 'The Board approved ', cited: 'a 6% sustainability premium agreed with three EU buyers from the 2025 season', after: ', offsetting higher trim and audit costs.' },
+        ],
+      },
+    ],
+  },
+  {
+    company: 'Saltwind Hotel, Galle',
+    team: 'Events & F&B team',
+    records: '2,417',
+    turns: [
+      {
+        question: 'How did our Sunday jazz nights, Friday pool parties and Tuesday and Thursday yoga sessions perform over the last 2 years? Include bar sales and press coverage.',
+        searching: 'Searching POS reports, event logs, press articles and guest reviews',
+        found: '402 events, 104 bar reports and 38 articles matched',
+        intro: 'Jazz nights earned the most per event and drew the most press. Pool parties brought crowds but suffered in the monsoon, and yoga mainly drove spa bookings and reviews.',
+        blocks: [
+          {
+            type: 'table',
+            columns: [{ label: 'Event' }, { label: 'Days' }, { label: 'Events', num: true }, { label: 'Bar sales per night (LKR)', short: 'Bar sales / night', num: true }, { label: 'Articles', num: true }],
+            rows: [
+              { cells: ['Jazz Night', 'Sun', '101', '486k', '21'] },
+              { cells: ['Pool Party', 'Fri', '98', '312k', '9'] },
+              { cells: ['Yoga & Wellness', 'Tue, Thu', '203', '41k', '8'] },
+            ],
+          },
+          {
+            type: 'charts',
+            charts: [
+              { kind: 'line', title: 'Jazz night bar sales per quarter (LKR)', labels: QUARTERS_24_26, values: [4.9, 5.4, 5.8, 6.1, 6.0, 6.7, 7.2, 7.9], unit: 'M', min: 0, max: 9, aria: 'Jazz night bar sales rose from LKR 4.9M in Q4 2024 to LKR 7.9M in Q3 2026.' },
+            ],
+          },
+          { type: 'flag', text: 'Pool parties dip in the monsoon: 9 of 16 events from May to August were moved indoors or cancelled.' },
+        ],
+        sources: [
+          { title: 'Bar sales report: Jazz Sundays', meta: 'Q3 2026 · page 2', before: 'Average bar takings on jazz Sundays reached ', cited: 'LKR 608,000 a night, our highest for any recurring event', after: '.' },
+          { title: 'Coastline Travel magazine', meta: 'March 2026 · page 34', before: 'On Sunday nights the terrace at Saltwind ', cited: 'turns into the best live-jazz venue on the south coast', after: ', with tables booked weeks ahead.' },
+          { title: 'Events calendar review', meta: 'August 2025 · page 5', before: 'Pool party attendance fell during the south-west monsoon, ', cited: 'with 9 of 16 events from May to August moved indoors or cancelled', after: '.' },
+        ],
+      },
+      {
+        question: 'Draft an email to the General Manager proposing a second jazz night on Wednesdays.',
+        searching: 'Gathering figures and sources for the email',
+        found: 'Drafted from 6 sources',
+        intro: 'Here is a draft. Copy it into your email app and edit it as you like.',
+        blocks: [
+          {
+            type: 'email',
+            to: 'Dilani Wickramasinghe, General Manager',
+            subject: 'Proposal: a second weekly jazz night from January',
+            body: [
+              'Hi Dilani,',
+              'Over the last two years, our Sunday jazz nights have been our strongest recurring event. They averaged LKR 486,000 in bar sales a night, against LKR 312,000 for Friday pool parties, and earned 21 of the 38 press articles about our events.',
+              'Demand is still growing. Jazz bar sales rose from LKR 4.9M to 7.9M a quarter, and Sunday tables are regularly booked out weeks ahead.',
+              'I would like to propose a second jazz night on Wednesdays from January, as a three-month trial. If a Wednesday does 60% of a typical Sunday, it would add around LKR 3.8M in bar sales a quarter.',
+              "Could we discuss this at next week's management meeting?",
+              'Best regards,\n[Your name]',
+            ],
+          },
+        ],
+        sources: [
+          { title: 'Bar sales summary', meta: 'FY2025–26 · page 1', before: 'Average bar sales per event night: ', cited: 'Jazz LKR 486,000, Pool Party LKR 312,000, Yoga LKR 41,000', after: '.' },
+          { title: 'Press coverage log', meta: '2024–2026', before: 'Of 38 articles mentioning Saltwind events, ', cited: '21 featured the Sunday jazz nights', after: '.' },
+          { title: 'Table bookings report', meta: 'Q3 2026 · page 3', before: 'Sunday terrace tables were ', cited: 'fully booked on 11 of 13 jazz nights this quarter', after: ', most of them two or more weeks in advance.' },
         ],
       },
     ],

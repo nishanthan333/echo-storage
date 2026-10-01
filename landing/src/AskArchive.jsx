@@ -46,8 +46,8 @@ export default function AskArchive() {
         <section className="guide-section">
           <div className="wrap">
             <h2>See it answer</h2>
-            <p className="lede">Two companies, two archives, the same assistant. Click any source to see the passage behind the answer.</p>
-            <div className="chat-pair">
+            <p className="lede">Three companies, three archives, the same assistant. Click any source to see the passage behind the answer.</p>
+            <div className="chat-row">
               {askChats.map(c => <ChatDemo key={c.company} chat={c} />)}
             </div>
           </div>
