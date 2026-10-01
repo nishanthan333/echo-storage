@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkle, HardDrives, HandPalm, Power } from '@phosphor-icons/react';
+import { Sparkle, HardDrives, HandPalm, Power, ArrowRight } from '@phosphor-icons/react';
 import { Icon } from './ui.jsx';
 import { aiFeatures } from './content.js';
 import vectorVideo from '../videos/vector-extraction.mp4';
@@ -39,6 +39,7 @@ export default function AiSection() {
             <p className="eyebrow">Ask your archive</p>
             <h3>Every file becomes searchable knowledge</h3>
             <p>As files arrive, Echo Spaces reads their text and indexes it inside your own deployment. Your team can then ask questions in plain language and get answers that cite the original records.</p>
+            <a className="btn ai-video-more" href="/ask">Learn more<ArrowRight size={18} aria-hidden="true" /></a>
           </figcaption>
           {/* React doesn't render the muted attribute, so some browsers block autoplay; mute and start it ourselves */}
           <video src={vectorVideo} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
