@@ -12,6 +12,10 @@
   --r: 24px;
   --sans: "Geist Sans", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, monospace;
+  /* Palette of the AI concept video, so its card blends with the footage */
+  --ink: #0c141c;
+  --ink-blue: #367ac5;
+  --ink-slate: #416a7f;
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -161,6 +165,25 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .tile.wide ul { grid-template-columns: 1fr 1fr; column-gap: 24px; }
 
 /* AI: with / without toggle */
+.ai-video {
+  margin: 48px 0 0; display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 40px;
+  padding: 48px; border-radius: 28px; overflow: hidden; color: #fff;
+  /* Flat --ink behind the footage so its edges vanish; the blue glow stays on the text side */
+  background: radial-gradient(60% 90% at 0% 0%, rgb(54 122 197 / .22), transparent 70%), var(--ink);
+  border: 1px solid rgb(65 106 127 / .45);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 30px 60px -20px rgb(12 20 28 / .45), 0 0 80px -30px var(--ink-blue);
+}
+.ai-video figcaption h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; }
+.ai-video figcaption p:not(.eyebrow) { color: #a9bccb; margin-top: 14px; }
+.ai-video .eyebrow { display: flex; align-items: center; gap: 10px; color: #7fb0e6; }
+.ai-video .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-blue); box-shadow: 0 0 12px var(--ink-blue); }
+.ai-video figcaption { padding-left: 24px; border-left: 1px solid rgb(65 106 127 / .5); }
+/* Soften the clip's edges into the card in case any frame isn't exactly --ink */
+.ai-video video {
+  width: 100%; display: block;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
 .ai-panel { margin-top: 48px; border-radius: 28px; padding: 12px 32px 16px; }
 .ai-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 0; }
 .ai-head p { color: var(--muted); font-size: .9375rem; }
@@ -347,6 +370,8 @@ footer:has(~ .whatsapp) { padding-bottom: 96px; } /* keep the floating button cl
   .who-tiles { width: 100%; }
   .plans { grid-template-columns: 1fr; }
   .ai-rows li { grid-template-columns: 1fr; gap: 8px; }
+  .ai-video { grid-template-columns: 1fr; gap: 24px; padding: 28px 20px; }
+  .ai-video figcaption { padding-left: 16px; }
   .industries { grid-template-columns: 1fr 1fr; }
   .industry.featured { grid-column: 1 / -1; min-height: 0; }
   .guide-hero .wrap { grid-template-columns: 1fr; gap: 32px; }
