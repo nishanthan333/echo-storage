@@ -1,8 +1,9 @@
 import { LockKey, Quotes, HardDrives } from '@phosphor-icons/react';
 import { Icon, CheckList } from './ui.jsx';
 import Logo from './Logo.jsx';
-import { askJourneys } from './content.js';
+import { askJourneys, askChats } from './content.js';
 import vectorVideo from '../videos/vector-extraction.mp4';
+import ChatDemo from './ChatDemo.jsx';
 
 // The value of the AI knowledge base, linked from the AI section's "Learn more": /ask
 export default function AskArchive() {
@@ -38,6 +39,16 @@ export default function AskArchive() {
                   <CheckList items={j.answer} />
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="guide-section">
+          <div className="wrap">
+            <h2>See it answer</h2>
+            <p className="lede">Two companies, two archives, the same assistant. Click any source to see the passage behind the answer.</p>
+            <div className="chat-pair">
+              {askChats.map(c => <ChatDemo key={c.company} chat={c} />)}
             </div>
           </div>
         </section>
