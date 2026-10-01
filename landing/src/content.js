@@ -111,3 +111,27 @@ export const localPoints = [
   { icon: FileArrowUp, title: 'Help going digital', body: 'Starting from paper? We help you plan digitisation so your archive arrives ready to preserve.' },
   { icon: MapPin, title: 'Demo hosted close by', body: 'The free demo runs in a cloud region near Sri Lanka, so it stays quick to use.' },
 ];
+
+// Ask your archive page (/ask): one example question per team, and what the answer contains
+export const askJourneys = [
+  {
+    icon: Flask, team: 'Product design and R&D',
+    question: 'Summarise every design change to our flagship range in 2020, and show the test reports that justified each one.',
+    answer: ['A dated timeline of each material and design change', 'A chart of QA failures before and after the changes', 'Links to the change orders, meeting minutes and test reports behind them'],
+  },
+  {
+    icon: Gavel, team: 'Legal and compliance',
+    question: 'Compare the liability limits in all Tier 1 supplier contracts signed between 2015 and 2020.',
+    answer: ['A table of suppliers and their liability caps', 'Clauses found by meaning, whatever wording each contract uses', 'A link to each original signed contract'],
+  },
+  {
+    icon: Megaphone, team: 'Brand and marketing',
+    question: 'Show how our logo changed across print ads in the 1990s, with the creative briefs behind each change.',
+    answer: ['A timeline of the creative shifts', 'A gallery of the original ads', 'The briefs that guided each design'],
+  },
+  {
+    icon: Factory, team: 'Operations and heritage',
+    question: 'Put together the history of our 2005 factory launch: who was involved, what changed over the next decade, and the records that prove it.',
+    answer: ['A table of the sponsors, engineers and contractors involved', 'A timeline of expansions and machinery upgrades', 'Links to the blueprints, board minutes and maintenance logs'],
+  },
+];

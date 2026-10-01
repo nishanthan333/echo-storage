@@ -295,6 +295,23 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .compare-row h3 { display: flex; gap: 10px; align-items: center; font-size: 1.0625rem; }
 .compare-row p { color: var(--muted); font-size: .9375rem; }
 .compare-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ai-video-more { margin-top: 24px; }
+
+/* Ask your archive page (/ask) */
+.guide-hero .ask-hero { display: block; }
+.journeys { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 32px; }
+.journey { border-radius: 24px; padding: 28px; }
+.journey h3 { display: flex; gap: 10px; align-items: center; font-size: 1.0625rem; }
+.journey-q { font: 400 .9375rem/1.6 var(--mono); color: var(--text); margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: rgb(255 255 255 / .6); border: 1px solid var(--line); }
+.journey-label { font-size: .8125rem; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 20px 0 10px; }
+.journey ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: .9375rem; }
+.journey li { display: flex; gap: 10px; }
+.journey li .ic { margin-top: 3px; }
+.ask-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; counter-reset: step; }
+.ask-steps li { color: #a9bccb; counter-increment: step; }
+.ask-steps strong { display: block; color: #fff; font-size: 1.125rem; margin-bottom: 4px; }
+.ask-steps strong::before { content: "0" counter(step) "  "; font: 400 .875rem var(--mono); color: #7fb0e6; white-space: pre; }
+.guide-section > .wrap > .ai-video { margin-top: 32px; }
 .guide-note { color: var(--muted); font-size: .9375rem; margin-top: 16px; }
 .guide-cta { max-width: 880px; margin: 0 auto; border-radius: 32px; padding: 48px; text-align: center; }
 .guide-cta > p { color: var(--muted); max-width: 56ch; margin: 18px auto 0; font-size: 1.125rem; }
@@ -378,7 +395,7 @@ footer:has(~ .whatsapp) { padding-bottom: 96px; } /* keep the floating button cl
   .local .wrap { grid-template-columns: 1fr; gap: 40px; }
   .exit-band { display: block; min-height: 0; padding: 16px; }
   .exit-img { position: relative; display: block; height: 220px; border-radius: 20px; margin-bottom: 16px; }
-  .ai-points, .facts, .try ul { grid-template-columns: 1fr; }
+  .ai-points, .facts, .try ul, .journeys { grid-template-columns: 1fr; }
   .compare-head { display: none; }
   .compare-row { grid-template-columns: 1fr; gap: 8px; }
   .compare-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; color: var(--text); font-weight: 500; }
@@ -399,7 +416,7 @@ footer:has(~ .whatsapp) { padding-bottom: 96px; } /* keep the floating button cl
   .whatsapp { width: 52px; padding: 0; justify-content: center; }
   .whatsapp span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .links { margin-left: 12px; }
-  .exit .card, .request-form, .hashcard, .targets, .record, .plan, .notice, .try, .guide-cta { padding: 24px; }
+  .exit .card, .request-form, .hashcard, .targets, .record, .plan, .notice, .try, .guide-cta, .journey { padding: 24px; }
   .ai-panel, .compare { padding: 8px 20px 12px; }
   .notice { flex-direction: column; }
 }
