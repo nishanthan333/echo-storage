@@ -1,6 +1,5 @@
-// Brand mark + wordmark. Uses the bold small-size variant (public/favicon.svg) so all three layers stay
-// visible at nav and footer sizes; images/logo.svg is the master for large uses.
-// The mark is decorative here because the wordmark text names the brand.
+// Brand mark + wordmark. public/favicon.svg is the same solid-shape mark as images/logo.svg (no thin strokes),
+// so it stays crisp from 16px up. The mark is decorative here because the wordmark text names the brand.
 export default function Logo({ href = '/', size = 24 }) {
   return (
     <a className="logo" href={href}>
