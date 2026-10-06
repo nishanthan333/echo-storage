@@ -56,6 +56,7 @@ export default function App() {
             <a href="#ai">AI</a>
             <a href="#deploy">Deployment</a>
             <a href="#pricing">Pricing</a>
+            <a href="/competitors">Compare</a>
           </nav>
           <a className="btn" {...ctaLink('demo')}>{CTA.demo}</a>
         </header>
@@ -286,10 +287,12 @@ export default function App() {
                   'Deployed into AWS, Azure or Google Cloud, under your domain',
                   'Annual licence priced and invoiced in LKR, purchase orders welcome',
                   '1-year technical assistance and maintenance SLA, on Sri Lanka time',
+                  'Optional: we run your cloud for you, free for the first year',
                 ]} />
                 <a className="btn light" {...ctaLink('licence')}>{CTA.licence}</a>
               </article>
             </div>
+            <a className="text-link compare-link" href="/competitors">See how Echo Spaces compares<ArrowRight size={16} aria-hidden="true" /></a>
           </div>
         </section>
 

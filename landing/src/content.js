@@ -4,8 +4,18 @@ import {
   PenNib, Cube, Factory, Megaphone, Certificate,
   Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
   TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
+  ShieldCheck, LinkSimple, Lifebuoy, Translate,
 } from '@phosphor-icons/react';
 import teaRecordImg from '../images/tea1.png';
+// Comparison page media. Manuscript: public domain (US National Library of Medicine, via Wikimedia Commons).
+// Everything else: Pexels licence (free, no attribution required).
+import manuscriptImg from '../images/palm-leaf-manuscripts.jpg';
+import serverImg from '../images/server-blades.jpg';
+import helpingImg from '../images/helping-colleague.jpg';
+import conservatorImg from '../images/conservator-gloves.jpg';
+import streetImg from '../images/pettah-street.jpg';
+import catalogueVideo from '../videos/card-catalogue.mp4';
+import cataloguePoster from '../images/card-catalogue-poster.jpg';
 
 export const threats = [
   { icon: Binary, title: 'Bit rot', body: 'Storage media decays and flips bits. Files corrupt silently until someone opens them years later.', fix: 'Regular integrity (fixity) checks' },
@@ -321,4 +331,49 @@ export const askChats = [
       },
     ],
   },
+];
+
+// Comparison page (/competitors). Alternatives are named by type only, never by company.
+// `tile` picks the benefit's tile in the comparison page's grid (see .why-bento in styles.css)
+export const whyBenefits = [
+  { icon: Key, tile: 'own', title: 'You own everything', body: "Echo Spaces runs in your own AWS, Azure or Google Cloud account, with your encryption keys, your audit logs and your provider's multi-zone backups. Nothing sits on someone else's servers.", image: serverImg, imageAlt: 'Rows of server blades lit blue in a data centre' },
+  { icon: Lifebuoy, tile: 'run', title: 'We can run it for you', body: 'No cloud team? We set up and manage your cloud account. The first year is free.', image: helpingImg, imageAlt: 'A colleague leaning in to help a man working on a laptop' },
+  { icon: LinkSimple, tile: 'story', title: 'Every record connected to its story', body: 'A palm-leaf manuscript sits beside its scans, transcriptions and conservation notes, so context is never lost.', image: manuscriptImg, imageAlt: 'An open Sinhala palm-leaf manuscript bound with cord, its leaves etched with drawings and script' },
+  { icon: ShieldCheck, tile: 'plain', title: 'Preserved, not just stored', body: 'Regular integrity checks catch silent corruption, ageing formats are flagged for migration, and nothing is deleted without two people approving it.', image: conservatorImg, imageAlt: 'Gloved hands of a conservator handling a fragile artefact on a work table' },
+  { icon: ChatCircleText, tile: 'plain', title: 'Ask your archive', body: 'Ask a question in plain language and get an answer with links to the original records.', link: { href: '/ask', label: 'See example answers' }, video: catalogueVideo, poster: cataloguePoster },
+  { icon: Translate, tile: 'local', title: 'Made for Sri Lanka', body: 'Catalogue and search in Sinhala, Tamil and English. Pay your licence in LKR, and get support on Sri Lanka time.', image: streetImg, imageAlt: 'A busy shopping street in Pettah, Colombo, lined with shop signs' },
+];
+
+// true = yes, false = not a standard feature, a string = partial or depends on the provider
+export const compareColumns = ['Echo Spaces', 'Local storage services', 'Document management systems', 'Outsourced records services'];
+export const compareRows = [
+  { label: 'Runs in your own cloud account', values: [true, false, 'Varies', false] },
+  { label: 'Automatic backups in more than one location', values: [true, true, 'Varies', 'Varies'] },
+  { label: "Regular checks that files haven't changed", values: [true, 'Partly', 'Partly', false] },
+  { label: 'Ageing file formats flagged for migration', values: [true, false, false, false] },
+  { label: 'Objects linked to their designs, campaigns and filings', values: [true, false, 'Partly', false] },
+  { label: 'Ask questions, get answers with sources', values: [true, false, 'Search only', 'Search only'] },
+  { label: 'Catalogue in Sinhala and Tamil', values: [true, false, 'Varies', 'Varies'] },
+  { label: 'Export everything in an open format', values: [true, 'Your files', 'Varies', 'Varies'] },
+  { label: 'Run for you if you have no IT team', values: [true, true, 'Varies', true] },
+];
+
+export const goodToKnow = [
+  { q: 'Where does my data live?', a: "In your own cloud account, in a region you choose. No major cloud provider has a Sri Lanka region yet, so most customers choose a nearby one such as Mumbai or Singapore. That also keeps a copy of your archive away from local power and flood risks. When a Sri Lanka region opens, we'll help you move your archive there." },
+  { q: 'Is it allowed to store our data outside Sri Lanka?', a: "For most companies, yes. Sri Lanka's Personal Data Protection Act lets companies transfer personal data abroad when the right safeguards are in place. Government ministries, departments and local authorities have extra limits on some personal data. We'll walk you through it, and your legal adviser should confirm what applies to you." },
+  { q: 'Is Echo Spaces ISO certified?', a: "Echo Spaces itself isn't. Your archive runs on AWS, Microsoft Azure or Google Cloud, whose infrastructure is independently certified to ISO/IEC 27001, 27017 and 27018 and audited under SOC 2. Echo Spaces adds its own controls on top: a permanent audit log, two-person approval for deletion and role-based access." },
+  { q: 'Which currency will we pay in?', a: 'Your Echo Spaces licence is priced and invoiced in LKR. Your cloud provider bills separately, in US dollars, for the storage and computing you use. We help you size it during the licence call.' },
+  { q: 'Do we need our own cloud team?', a: 'No. We can set up and run the cloud account for you. The first year is free, and after that it continues as an optional paid service. Prefer to run it yourselves? We deploy it and support your IT team for the first year.' },
+  { q: 'What about records that are still on paper?', a: 'We help you plan digitisation, from what to scan first to how to describe it, so your archive arrives ready to preserve.' },
+  { q: 'Can we leave?', a: 'Yes, at any time. One export packages your files, catalogue records, folder structure, audit logs and permissions in an open format. And because Echo Spaces already runs in your own account, nothing is held anywhere else.' },
+];
+
+// Comparison page trust section. Cloud providers appear as names only (their logo licences don't cover this use);
+// tool logos are Simple Icons SVGs, shown to say what Echo Spaces is deployed with.
+export const trustClouds = ['AWS', 'Microsoft Azure', 'Google Cloud'];
+export const trustCertifications = ['ISO/IEC 27001', 'ISO/IEC 27017', 'ISO/IEC 27018', 'SOC 2'];
+export const trustComplianceLinks = [
+  { label: 'AWS', href: 'https://aws.amazon.com/compliance/programs/' },
+  { label: 'Azure', href: 'https://learn.microsoft.com/en-us/azure/compliance/' },
+  { label: 'Google Cloud', href: 'https://cloud.google.com/security/compliance' },
 ];
