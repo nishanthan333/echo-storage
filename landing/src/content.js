@@ -2,18 +2,18 @@ import {
   Binary, FileX, ClockCounterClockwise, Key, Trash, Stack,
   Scales, TrayArrowDown, MagnifyingGlass, SignOut,
   PenNib, Cube, Factory, Megaphone, Certificate,
-  HardDrives, Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
+  Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
   TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
 } from '@phosphor-icons/react';
 import teaRecordImg from '../images/tea1.png';
 
 export const threats = [
-  { icon: Binary, title: 'Bit rot', body: 'Storage media decays and flips bits. Files corrupt silently until someone opens them years later.', fix: 'Continuous fixity checks' },
-  { icon: FileX, title: 'Format obsolescence', body: "Software stops opening yesterday's files, and nobody notices until it is too late.", fix: 'Format ID and migration' },
-  { icon: ClockCounterClockwise, title: 'Context loss', body: 'Constant edits overwrite the original record and its history.', fix: 'Append-only versions' },
-  { icon: Key, title: 'Permission loss', body: 'The data survives, but lost licences and scattered rules lock people out.', fix: 'Role-based access' },
+  { icon: Binary, title: 'Bit rot', body: 'Storage media decays and flips bits. Files corrupt silently until someone opens them years later.', fix: 'Regular integrity (fixity) checks' },
+  { icon: FileX, title: 'Format obsolescence', body: "Software stops opening yesterday's files, and nobody notices until it's too late.", fix: 'Format checks and migration' },
+  { icon: ClockCounterClockwise, title: 'Context loss', body: 'Constant edits overwrite the original record and its history.', fix: 'Every version kept' },
+  { icon: Key, title: 'Permission loss', body: 'The files survive, but lost licences and scattered access rules lock people out.', fix: 'Role-based access' },
   { icon: Trash, title: 'Accidental deletion', body: 'One click or one cleanup script, and years of work are gone.', fix: 'Two-person approval' },
-  { icon: Stack, title: 'Departmental silos', body: 'Archives, design libraries and brand assets live in separate systems that never talk.', fix: 'One relational model' },
+  { icon: Stack, title: 'Departmental silos', body: 'Archives, design libraries and brand assets live in separate systems that never talk.', fix: 'One connected archive' },
 ];
 
 // Illustrative record for the object model section
@@ -34,40 +34,33 @@ export const exampleRecord = {
 export const pillars = {
   govern: {
     icon: Scales, title: 'Govern', lede: 'Records that hold up in court and in audits.',
-    items: ['Immutable log of every change, download and permission edit', 'Two-person approval for every deletion', 'Multi-month recovery window for defensible disposition', 'Write-once master files'],
+    items: ['A permanent log of every change, download and permission edit', 'Two people must approve every deletion', 'Deleted items stay recoverable for months', 'Master files can never be overwritten'],
   },
   acquire: {
     icon: TrayArrowDown, title: 'Acquire',
-    items: ['API connectors, secure SFTP and web upload', 'Malware scanning on arrival', 'Embedded metadata extracted automatically'],
+    items: ['Upload on the web, by secure file transfer (SFTP) or through the API', 'Every file scanned for malware on arrival', 'Dates, camera details and other embedded data read automatically'],
   },
   discover: {
     icon: MagnifyingGlass, title: 'Discover',
-    items: ['Full-text, fielded and faceted search', 'Department-specific views', 'CCO-compliant taxonomies'],
+    items: ['Search by keyword, field or filter', 'A tailored view for each department', 'Catalogued to the CCO museum standard'],
   },
   exit: {
-    icon: SignOut, title: 'Exit', lede: 'Your data is never held hostage.',
-    items: ['Export the entire corpus at any time', 'Raw files and relational metadata', 'Hierarchies and complete audit logs', 'Open, standard format'],
+    icon: SignOut, title: 'Exit', lede: 'You can leave at any time, with everything.',
+    items: ['Export your whole archive whenever you like', 'Files, catalogue records and folder structure', 'Complete audit logs and permissions', 'In an open, standard format, ready for whatever comes next'],
   },
 };
-
-export const stakeholders = [
-  { icon: HardDrives, role: 'CIOs', driver: 'Security and control', body: 'Proprietary data stays out of third-party SaaS and connects to your stack through APIs.' },
-  { icon: Flask, role: 'Product design and R&D', driver: 'Innovation', body: 'Study how designs evolved and find inspiration without handling fragile originals.' },
-  { icon: Gavel, role: 'Legal and compliance', driver: 'Risk reduction', body: 'Immutable audit logs, strict access controls and defensible deletion workflows.' },
-  { icon: Megaphone, role: 'Brand and marketing', driver: 'Storytelling', body: 'Instant access to high-resolution heritage assets for faster campaign launches.' },
-];
 
 // Every AI feature has a manual equivalent, so AI can be switched off entirely
 export const aiFeatures = [
   {
     icon: Tag, title: 'Metadata and tagging',
-    on: 'Suggests titles, descriptions, materials, dates and CCO terms as files arrive. Nothing is saved until a person approves it.',
-    off: 'Catalogue by hand with CCO-structured forms and controlled vocabularies.',
+    on: 'Suggests titles, descriptions, materials, dates and catalogue terms as files arrive. Nothing is saved until a person approves it.',
+    off: 'Catalogue by hand with structured forms based on the CCO museum standard.',
   },
   {
     icon: ChatCircleText, title: 'Search',
     on: 'Ask in plain language, like "red trainers from the 1990s with patent filings".',
-    off: 'Full-text, fielded and faceted search across every record.',
+    off: 'Search every record by keyword, field or filter.',
   },
   {
     icon: ImagesSquare, title: 'Visual similarity',
@@ -99,14 +92,14 @@ export const industries = [
   { icon: TShirt, name: 'Apparel and textiles', body: 'Design archives, print and fabric libraries, and every garment linked to its tech pack, production run and buyer.', featured: true },
   { icon: Leaf, name: 'Tea and plantations', body: 'Brand heritage, packaging history, estate records and export documents in one place.' },
   { icon: Bank, name: 'Banking and finance', body: 'Tamper-proof records, full audit trails and deletion that stands up to regulators.' },
-  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with views for each business.' },
-  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel heritage, architecture and marketing assets ready for every campaign.' },
+  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with a separate view for each business.' },
+  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel history, architecture and marketing photography, ready for every campaign.' },
   { icon: Scroll, name: 'Public sector and universities', body: 'Records, manuscripts and research collections. We respond to tenders and can share a capability statement on request.', wide: true },
 ];
 
 // "Made for Sri Lanka" points, beside the languages card
 export const localPoints = [
-  { icon: Clock, title: 'Support on Sri Lanka time', body: 'Help from a team working your hours, backed by the 1-year SLA.' },
+  { icon: Clock, title: 'Support on Sri Lanka time', body: 'Help from a team working your hours, with a 1-year support agreement (SLA).' },
   { icon: Receipt, title: 'Priced and invoiced in LKR', body: 'An annual licence in rupees, with purchase orders welcome.' },
   { icon: FileArrowUp, title: 'Help going digital', body: 'Starting from paper? We help you plan digitisation so your archive arrives ready to preserve.' },
   { icon: MapPin, title: 'Demo hosted close by', body: 'The free demo runs in a cloud region near Sri Lanka, so it stays quick to use.' },

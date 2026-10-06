@@ -114,7 +114,7 @@ export default function RequestForm({ intent }) {
       <p className="hint">
         {values.request_type === 'demo'
           ? 'Up to 5 users and 50 items, free, hosted by us in a cloud region near Sri Lanka. We approve access on request.'
-          : 'For more than 5 users or 50 items. We will call to walk you through the licence and deployment.'}
+          : "For your full collection in your own cloud. We'll call to walk you through the licence and deployment."}
       </p>
 
       <div className="row">

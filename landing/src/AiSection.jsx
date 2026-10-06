@@ -11,7 +11,7 @@ export default function AiSection() {
     <section className="ai" id="ai">
       <div className="wrap">
         <h2>AI when it helps. Off when it doesn't.</h2>
-        <p className="lede">Echo Spaces uses AI to speed up cataloguing and discovery. Every feature also works without it, so your organisation decides how much AI it uses.</p>
+        <p className="lede">AI speeds up cataloguing and search. Every feature also works without it, so you decide how much AI your organisation uses.</p>
 
         <div className="ai-panel glass">
           <div className="ai-head">
@@ -37,9 +37,9 @@ export default function AiSection() {
         <figure className="ai-video">
           <figcaption>
             <p className="eyebrow">Ask your archive</p>
-            <h3>Every file becomes searchable knowledge</h3>
-            <p>As files arrive, Echo Spaces reads their text and indexes it inside your own deployment. Your team can then ask questions in plain language and get answers that cite the original records.</p>
-            <a className="btn ai-video-more" href="/ask">Learn more<ArrowRight size={18} aria-hidden="true" /></a>
+            <h3>Ask a question, get an answer with sources</h3>
+            <p>Echo Spaces reads every file as it arrives and indexes it inside your own deployment. Anyone with access can ask a question in plain language and get an answer that links to the original records.</p>
+            <a className="btn ai-video-more" href="/ask">See example answers<ArrowRight size={18} aria-hidden="true" /></a>
           </figcaption>
           {/* React doesn't render the muted attribute, so some browsers block autoplay; mute and start it ourselves */}
           <video src={vectorVideo} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
