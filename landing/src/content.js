@@ -6,7 +6,15 @@ import {
   TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
   ShieldCheck, LinkSimple, Lifebuoy, Translate,
 } from '@phosphor-icons/react';
-import teaRecordImg from '../images/tea1.png';
+// Landing page media. Pexels licence (free, no attribution required) unless noted.
+// Ceylon tea tin: CC0, Alf van Beem, via Wikimedia Commons.
+import teaRecordImg from '../images/ceylon-tea-tin.jpg';
+import textileImg from '../images/textile-factory.jpg';
+import teaFactoryImg from '../images/tea-factory.jpg';
+import clockTowerImg from '../images/colombo-clock-tower.jpg';
+import skylineImg from '../images/colombo-skyline.jpg';
+import galleImg from '../images/galle-fort.jpg';
+import peradeniyaImg from '../images/peradeniya.jpg';
 // Comparison page media. Manuscript: public domain (US National Library of Medicine, via Wikimedia Commons).
 // Everything else: Pexels licence (free, no attribution required).
 import manuscriptImg from '../images/palm-leaf-manuscripts.jpg';
@@ -29,7 +37,7 @@ export const threats = [
 // Illustrative record for the object model section
 export const exampleRecord = {
   image: teaRecordImg,
-  imageAlt: 'Vintage tea tins handled with archival gloves, with tea terraces through the window',
+  imageAlt: 'A vintage red Finest Ceylon Tea tin showing a steward carrying a cup of tea',
   entity: 'Tea packaging design, 1972',
   kind: 'Physical object',
   links: [
@@ -99,12 +107,12 @@ export const demoChecklist = [
 
 // Sri Lankan sectors, in the order shown on the page. `featured` spans two columns, `wide` spans the full row.
 export const industries = [
-  { icon: TShirt, name: 'Apparel and textiles', body: 'Design archives, print and fabric libraries, and every garment linked to its tech pack, production run and buyer.', featured: true },
-  { icon: Leaf, name: 'Tea and plantations', body: 'Brand heritage, packaging history, estate records and export documents in one place.' },
-  { icon: Bank, name: 'Banking and finance', body: 'Tamper-proof records, full audit trails and deletion that stands up to regulators.' },
-  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with a separate view for each business.' },
-  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel history, architecture and marketing photography, ready for every campaign.' },
-  { icon: Scroll, name: 'Public sector and universities', body: 'Records, manuscripts and research collections. We respond to tenders and can share a capability statement on request.', wide: true },
+  { icon: TShirt, name: 'Apparel and textiles', body: 'Design archives, print and fabric libraries, and every garment linked to its tech pack, production run and buyer.', featured: true, image: textileImg, imageAlt: 'Machinists at work in a garment factory, with stacks of cut fabric beside them' },
+  { icon: Leaf, name: 'Tea and plantations', body: 'Brand heritage, packaging history, estate records and export documents in one place.', image: teaFactoryImg, imageAlt: 'A worker sorting fresh tea leaves in a Sri Lankan tea factory' },
+  { icon: Bank, name: 'Banking and finance', body: 'Tamper-proof records, full audit trails and deletion that stands up to regulators.', image: clockTowerImg, imageAlt: 'The clock tower in Colombo Fort, the city\'s historic financial district' },
+  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with a separate view for each business.', image: skylineImg, imageAlt: 'Modern high-rise buildings on the Colombo skyline' },
+  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel history, architecture and marketing photography, ready for every campaign.', image: galleImg, imageAlt: 'A cafe entrance on a colonial street inside Galle Fort' },
+  { icon: Scroll, name: 'Public sector and universities', body: "Records, manuscripts and research collections. Sri Lanka's first National Policy on Archives and Records Management, approved in 2025, encourages modern, standards-based record keeping. We respond to tenders and can share a capability statement on request.", wide: true, image: peradeniyaImg, imageAlt: 'A University of Peradeniya building on a grassy hill under a blue sky', link: { href: 'https://archives.gov.lk/home/nationalpolicy', label: 'Read the national policy' } },
 ];
 
 // "Made for Sri Lanka" points, beside the languages card
