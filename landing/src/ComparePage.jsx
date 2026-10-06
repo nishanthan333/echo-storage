@@ -1,6 +1,7 @@
 import { Check, Minus, ArrowRight, CaretDown, SealCheck, ClockCounterClockwise, ArrowUpRight } from '@phosphor-icons/react';
+import { SiteHeader, SiteFooter } from './SiteChrome.jsx';
 import { Icon } from './ui.jsx';
-import Logo from './Logo.jsx';
+import LoopVideo from './LoopVideo.jsx';
 import { whyBenefits, compareColumns, compareRows, goodToKnow, trustClouds, trustCertifications, trustComplianceLinks } from './content.js';
 import dockerLogo from '../images/logos/docker.svg';
 import terraformLogo from '../images/logos/terraform.svg';
@@ -10,15 +11,10 @@ const toolLogos = [['Docker', dockerLogo], ['Terraform', terraformLogo], ['OpenT
 // Pexels licence (free, no attribution required)
 import heroImg from '../images/tea-plantation.jpg';
 
-const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// A tile's photo, or a short muted loop (left on its poster frame for reduced motion)
+// A tile's photo, or a short muted loop
 function TileMedia({ b }) {
   if (b.video) {
-    return (
-      <video className="why-media" src={b.video} poster={b.poster} autoPlay={!reducedMotion} muted loop playsInline preload="metadata" aria-hidden="true"
-        ref={v => { if (v && !reducedMotion) { v.muted = true; v.play().catch(() => {}); } }} />
-    );
+    return <LoopVideo src={b.video} poster={b.poster} lazy className="why-media-wrap" videoClassName="why-media" />;
   }
   return b.image ? <img className="why-media" src={b.image} alt={b.imageAlt} width="900" height="600" loading="lazy" decoding="async" /> : null;
 }
@@ -35,12 +31,7 @@ export default function ComparePage() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="nav-shell">
-        <header className="nav glass">
-          <Logo href="/" />
-          <a className="btn" href="/?request=demo#request" style={{ marginLeft: 'auto' }}>Request demo access</a>
-        </header>
-      </div>
+      <SiteHeader current="/competitors" />
 
       <main id="main" className="guide">
         <section className="vs-hero">
@@ -183,12 +174,7 @@ export default function ComparePage() {
         </section>
       </main>
 
-      <footer>
-        <div className="wrap">
-          <span>&copy; 2026 Echo Spaces</span>
-          <a href="/">Back to the main site</a>
-        </div>
-      </footer>
+      <SiteFooter current="/competitors" />
     </>
   );
 }

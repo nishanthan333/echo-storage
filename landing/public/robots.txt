@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://echo-storage-cloud.vercel.app/sitemap.xml
