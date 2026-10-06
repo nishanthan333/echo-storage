@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
   Package, Graph, LinkSimple, Eye,
   UserCheck, EnvelopeSimple, LockKey, Key, ClockClockwise, Translate, WhatsappLogo, Phone, MapPin,
-  Pause, Play, ArrowUpRight,
+  ArrowUpRight,
 } from '@phosphor-icons/react';
 import Logo from './Logo.jsx';
 import AiSection from './AiSection.jsx';
@@ -15,6 +15,7 @@ import { COMPANY } from './company.js';
 import riskImg from '../images/archive-drawers.jpg';
 import valueImg from '../images/fabric-sampler.jpg';
 import linkedObjectImg from '../images/architectural-drawing.jpg';
+import LoopVideo from './LoopVideo.jsx';
 import heroVideo from '../videos/film-inspection.mp4';
 import heroPoster from '../images/film-inspection-poster.jpg';
 // CC0, via Wikimedia Commons
@@ -22,29 +23,6 @@ import manuscriptsImg from '../images/palm-leaf-atthakatha.jpg';
 import dockerLogo from '../images/logos/docker.svg';
 import terraformLogo from '../images/logos/terraform.svg';
 import opentofuLogo from '../images/logos/opentofu.svg';
-
-const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Hero loop: muted, pausable, and left on its poster frame for reduced motion
-function HeroVideo() {
-  const ref = useRef(null);
-  const [playing, setPlaying] = useState(!reducedMotion);
-  function toggle() {
-    const v = ref.current;
-    if (v.paused) { v.play().catch(() => {}); setPlaying(true); } else { v.pause(); setPlaying(false); }
-  }
-  return (
-    <div className="hero-media">
-      <video ref={el => { ref.current = el; if (el && !reducedMotion) { el.muted = true; el.play().catch(() => {}); } }}
-        src={heroVideo} poster={heroPoster} autoPlay={!reducedMotion} muted loop playsInline preload="metadata" aria-hidden="true" />
-      {!reducedMotion && (
-        <button type="button" className="hero-pause" onClick={toggle} aria-label={playing ? 'Pause background video' : 'Play background video'}>
-          {playing ? <Pause size={16} weight="fill" aria-hidden="true" /> : <Play size={16} weight="fill" aria-hidden="true" />}
-        </button>
-      )}
-    </div>
-  );
-}
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 
 export default function App() {
@@ -106,7 +84,7 @@ export default function App() {
               </form>
               <p className="hero-note">Free demo for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items.</p>
             </div>
-            <HeroVideo />
+            <LoopVideo src={heroVideo} poster={heroPoster} />
           </div>
         </section>
 

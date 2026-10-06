@@ -15,6 +15,10 @@ import clockTowerImg from '../images/colombo-clock-tower.jpg';
 import skylineImg from '../images/colombo-skyline.jpg';
 import galleImg from '../images/galle-fort.jpg';
 import peradeniyaImg from '../images/peradeniya.jpg';
+import prototypeImg from '../images/team-prototype.jpg';
+import contractImg from '../images/team-contract.jpg';
+import magazinesImg from '../images/team-magazines.jpg';
+import blueprintImg from '../images/team-blueprint.jpg';
 // Comparison page media. Manuscript: public domain (US National Library of Medicine, via Wikimedia Commons).
 // Everything else: Pexels licence (free, no attribution required).
 import manuscriptImg from '../images/palm-leaf-manuscripts.jpg';
@@ -126,22 +130,22 @@ export const localPoints = [
 // Ask your archive page (/ask): one example question per team, and what the answer contains
 export const askJourneys = [
   {
-    icon: Flask, team: 'Product design and R&D',
+    icon: Flask, team: 'Product design and R&D', image: prototypeImg, imageAlt: 'A designer holding a tablet showing a 3D model beside a 3D printer',
     question: 'Summarise every design change to our flagship range in 2020, and show the test reports that justified each one.',
     answer: ['A dated timeline of each material and design change', 'A chart of QA failures before and after the changes', 'Links to the change orders, meeting minutes and test reports behind them'],
   },
   {
-    icon: Gavel, team: 'Legal and compliance',
+    icon: Gavel, team: 'Legal and compliance', image: contractImg, imageAlt: 'A hand signing a printed contract on a clipboard', imagePosition: 'center 55%',
     question: 'Compare the liability limits in all Tier 1 supplier contracts signed between 2015 and 2020.',
     answer: ['A table of suppliers and their liability caps', 'Clauses found by meaning, whatever wording each contract uses', 'A link to each original signed contract'],
   },
   {
-    icon: Megaphone, team: 'Brand and marketing',
+    icon: Megaphone, team: 'Brand and marketing', image: magazinesImg, imageAlt: 'A stack of open magazines with printed photographs', imagePosition: 'center 65%',
     question: 'Show how our logo changed across print ads in the 1990s, with the creative briefs behind each change.',
     answer: ['A timeline of the creative shifts', 'A gallery of the original ads', 'The briefs that guided each design'],
   },
   {
-    icon: Factory, team: 'Operations and heritage',
+    icon: Factory, team: 'Operations and heritage', image: blueprintImg, imageAlt: 'A hard hat and a key resting on a building floor plan', imagePosition: 'center 72%',
     question: 'Put together the history of our 2005 factory launch: who was involved, what changed over the next decade, and the records that prove it.',
     answer: ['A table of the sponsors, engineers and contractors involved', 'A timeline of expansions and machinery upgrades', 'Links to the blueprints, board minutes and maintenance logs'],
   },
