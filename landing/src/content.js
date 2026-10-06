@@ -2,18 +2,28 @@ import {
   Binary, FileX, ClockCounterClockwise, Key, Trash, Stack,
   Scales, TrayArrowDown, MagnifyingGlass, SignOut,
   PenNib, Cube, Factory, Megaphone, Certificate,
-  HardDrives, Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
+  Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
   TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
+  ShieldCheck, LinkSimple, Lifebuoy, Translate,
 } from '@phosphor-icons/react';
 import teaRecordImg from '../images/tea1.png';
+// Comparison page media. Manuscript: public domain (US National Library of Medicine, via Wikimedia Commons).
+// Everything else: Pexels licence (free, no attribution required).
+import manuscriptImg from '../images/palm-leaf-manuscripts.jpg';
+import serverImg from '../images/server-blades.jpg';
+import helpingImg from '../images/helping-colleague.jpg';
+import conservatorImg from '../images/conservator-gloves.jpg';
+import streetImg from '../images/pettah-street.jpg';
+import catalogueVideo from '../videos/card-catalogue.mp4';
+import cataloguePoster from '../images/card-catalogue-poster.jpg';
 
 export const threats = [
-  { icon: Binary, title: 'Bit rot', body: 'Storage media decays and flips bits. Files corrupt silently until someone opens them years later.', fix: 'Continuous fixity checks' },
-  { icon: FileX, title: 'Format obsolescence', body: "Software stops opening yesterday's files, and nobody notices until it is too late.", fix: 'Format ID and migration' },
-  { icon: ClockCounterClockwise, title: 'Context loss', body: 'Constant edits overwrite the original record and its history.', fix: 'Append-only versions' },
-  { icon: Key, title: 'Permission loss', body: 'The data survives, but lost licences and scattered rules lock people out.', fix: 'Role-based access' },
+  { icon: Binary, title: 'Bit rot', body: 'Storage media decays and flips bits. Files corrupt silently until someone opens them years later.', fix: 'Regular integrity (fixity) checks' },
+  { icon: FileX, title: 'Format obsolescence', body: "Software stops opening yesterday's files, and nobody notices until it's too late.", fix: 'Format checks and migration' },
+  { icon: ClockCounterClockwise, title: 'Context loss', body: 'Constant edits overwrite the original record and its history.', fix: 'Every version kept' },
+  { icon: Key, title: 'Permission loss', body: 'The files survive, but lost licences and scattered access rules lock people out.', fix: 'Role-based access' },
   { icon: Trash, title: 'Accidental deletion', body: 'One click or one cleanup script, and years of work are gone.', fix: 'Two-person approval' },
-  { icon: Stack, title: 'Departmental silos', body: 'Archives, design libraries and brand assets live in separate systems that never talk.', fix: 'One relational model' },
+  { icon: Stack, title: 'Departmental silos', body: 'Archives, design libraries and brand assets live in separate systems that never talk.', fix: 'One connected archive' },
 ];
 
 // Illustrative record for the object model section
@@ -34,40 +44,33 @@ export const exampleRecord = {
 export const pillars = {
   govern: {
     icon: Scales, title: 'Govern', lede: 'Records that hold up in court and in audits.',
-    items: ['Immutable log of every change, download and permission edit', 'Two-person approval for every deletion', 'Multi-month recovery window for defensible disposition', 'Write-once master files'],
+    items: ['A permanent log of every change, download and permission edit', 'Two people must approve every deletion', 'Deleted items stay recoverable for months', 'Master files can never be overwritten'],
   },
   acquire: {
     icon: TrayArrowDown, title: 'Acquire',
-    items: ['API connectors, secure SFTP and web upload', 'Malware scanning on arrival', 'Embedded metadata extracted automatically'],
+    items: ['Upload on the web, by secure file transfer (SFTP) or through the API', 'Every file scanned for malware on arrival', 'Dates, camera details and other embedded data read automatically'],
   },
   discover: {
     icon: MagnifyingGlass, title: 'Discover',
-    items: ['Full-text, fielded and faceted search', 'Department-specific views', 'CCO-compliant taxonomies'],
+    items: ['Search by keyword, field or filter', 'A tailored view for each department', 'Catalogued to the CCO museum standard'],
   },
   exit: {
-    icon: SignOut, title: 'Exit', lede: 'Your data is never held hostage.',
-    items: ['Export the entire corpus at any time', 'Raw files and relational metadata', 'Hierarchies and complete audit logs', 'Open, standard format'],
+    icon: SignOut, title: 'Exit', lede: 'You can leave at any time, with everything.',
+    items: ['Export your whole archive whenever you like', 'Files, catalogue records and folder structure', 'Complete audit logs and permissions', 'In an open, standard format, ready for whatever comes next'],
   },
 };
-
-export const stakeholders = [
-  { icon: HardDrives, role: 'CIOs', driver: 'Security and control', body: 'Proprietary data stays out of third-party SaaS and connects to your stack through APIs.' },
-  { icon: Flask, role: 'Product design and R&D', driver: 'Innovation', body: 'Study how designs evolved and find inspiration without handling fragile originals.' },
-  { icon: Gavel, role: 'Legal and compliance', driver: 'Risk reduction', body: 'Immutable audit logs, strict access controls and defensible deletion workflows.' },
-  { icon: Megaphone, role: 'Brand and marketing', driver: 'Storytelling', body: 'Instant access to high-resolution heritage assets for faster campaign launches.' },
-];
 
 // Every AI feature has a manual equivalent, so AI can be switched off entirely
 export const aiFeatures = [
   {
     icon: Tag, title: 'Metadata and tagging',
-    on: 'Suggests titles, descriptions, materials, dates and CCO terms as files arrive. Nothing is saved until a person approves it.',
-    off: 'Catalogue by hand with CCO-structured forms and controlled vocabularies.',
+    on: 'Suggests titles, descriptions, materials, dates and catalogue terms as files arrive. Nothing is saved until a person approves it.',
+    off: 'Catalogue by hand with structured forms based on the CCO museum standard.',
   },
   {
     icon: ChatCircleText, title: 'Search',
     on: 'Ask in plain language, like "red trainers from the 1990s with patent filings".',
-    off: 'Full-text, fielded and faceted search across every record.',
+    off: 'Search every record by keyword, field or filter.',
   },
   {
     icon: ImagesSquare, title: 'Visual similarity',
@@ -99,14 +102,14 @@ export const industries = [
   { icon: TShirt, name: 'Apparel and textiles', body: 'Design archives, print and fabric libraries, and every garment linked to its tech pack, production run and buyer.', featured: true },
   { icon: Leaf, name: 'Tea and plantations', body: 'Brand heritage, packaging history, estate records and export documents in one place.' },
   { icon: Bank, name: 'Banking and finance', body: 'Tamper-proof records, full audit trails and deletion that stands up to regulators.' },
-  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with views for each business.' },
-  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel heritage, architecture and marketing assets ready for every campaign.' },
+  { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with a separate view for each business.' },
+  { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel history, architecture and marketing photography, ready for every campaign.' },
   { icon: Scroll, name: 'Public sector and universities', body: 'Records, manuscripts and research collections. We respond to tenders and can share a capability statement on request.', wide: true },
 ];
 
 // "Made for Sri Lanka" points, beside the languages card
 export const localPoints = [
-  { icon: Clock, title: 'Support on Sri Lanka time', body: 'Help from a team working your hours, backed by the 1-year SLA.' },
+  { icon: Clock, title: 'Support on Sri Lanka time', body: 'Help from a team working your hours, with a 1-year support agreement (SLA).' },
   { icon: Receipt, title: 'Priced and invoiced in LKR', body: 'An annual licence in rupees, with purchase orders welcome.' },
   { icon: FileArrowUp, title: 'Help going digital', body: 'Starting from paper? We help you plan digitisation so your archive arrives ready to preserve.' },
   { icon: MapPin, title: 'Demo hosted close by', body: 'The free demo runs in a cloud region near Sri Lanka, so it stays quick to use.' },
@@ -328,4 +331,49 @@ export const askChats = [
       },
     ],
   },
+];
+
+// Comparison page (/competitors). Alternatives are named by type only, never by company.
+// `tile` picks the benefit's tile in the comparison page's grid (see .why-bento in styles.css)
+export const whyBenefits = [
+  { icon: Key, tile: 'own', title: 'You own everything', body: "Echo Spaces runs in your own AWS, Azure or Google Cloud account, with your encryption keys, your audit logs and your provider's multi-zone backups. Nothing sits on someone else's servers.", image: serverImg, imageAlt: 'Rows of server blades lit blue in a data centre' },
+  { icon: Lifebuoy, tile: 'run', title: 'We can run it for you', body: 'No cloud team? We set up and manage your cloud account. The first year is free.', image: helpingImg, imageAlt: 'A colleague leaning in to help a man working on a laptop' },
+  { icon: LinkSimple, tile: 'story', title: 'Every record connected to its story', body: 'A palm-leaf manuscript sits beside its scans, transcriptions and conservation notes, so context is never lost.', image: manuscriptImg, imageAlt: 'An open Sinhala palm-leaf manuscript bound with cord, its leaves etched with drawings and script' },
+  { icon: ShieldCheck, tile: 'plain', title: 'Preserved, not just stored', body: 'Regular integrity checks catch silent corruption, ageing formats are flagged for migration, and nothing is deleted without two people approving it.', image: conservatorImg, imageAlt: 'Gloved hands of a conservator handling a fragile artefact on a work table' },
+  { icon: ChatCircleText, tile: 'plain', title: 'Ask your archive', body: 'Ask a question in plain language and get an answer with links to the original records.', link: { href: '/ask', label: 'See example answers' }, video: catalogueVideo, poster: cataloguePoster },
+  { icon: Translate, tile: 'local', title: 'Made for Sri Lanka', body: 'Catalogue and search in Sinhala, Tamil and English. Pay your licence in LKR, and get support on Sri Lanka time.', image: streetImg, imageAlt: 'A busy shopping street in Pettah, Colombo, lined with shop signs' },
+];
+
+// true = yes, false = not a standard feature, a string = partial or depends on the provider
+export const compareColumns = ['Echo Spaces', 'Local storage services', 'Document management systems', 'Outsourced records services'];
+export const compareRows = [
+  { label: 'Runs in your own cloud account', values: [true, false, 'Varies', false] },
+  { label: 'Automatic backups in more than one location', values: [true, true, 'Varies', 'Varies'] },
+  { label: "Regular checks that files haven't changed", values: [true, 'Partly', 'Partly', false] },
+  { label: 'Ageing file formats flagged for migration', values: [true, false, false, false] },
+  { label: 'Objects linked to their designs, campaigns and filings', values: [true, false, 'Partly', false] },
+  { label: 'Ask questions, get answers with sources', values: [true, false, 'Search only', 'Search only'] },
+  { label: 'Catalogue in Sinhala and Tamil', values: [true, false, 'Varies', 'Varies'] },
+  { label: 'Export everything in an open format', values: [true, 'Your files', 'Varies', 'Varies'] },
+  { label: 'Run for you if you have no IT team', values: [true, true, 'Varies', true] },
+];
+
+export const goodToKnow = [
+  { q: 'Where does my data live?', a: "In your own cloud account, in a region you choose. No major cloud provider has a Sri Lanka region yet, so most customers choose a nearby one such as Mumbai or Singapore. That also keeps a copy of your archive away from local power and flood risks. When a Sri Lanka region opens, we'll help you move your archive there." },
+  { q: 'Is it allowed to store our data outside Sri Lanka?', a: "For most companies, yes. Sri Lanka's Personal Data Protection Act lets companies transfer personal data abroad when the right safeguards are in place. Government ministries, departments and local authorities have extra limits on some personal data. We'll walk you through it, and your legal adviser should confirm what applies to you." },
+  { q: 'Is Echo Spaces ISO certified?', a: "Echo Spaces itself isn't. Your archive runs on AWS, Microsoft Azure or Google Cloud, whose infrastructure is independently certified to ISO/IEC 27001, 27017 and 27018 and audited under SOC 2. Echo Spaces adds its own controls on top: a permanent audit log, two-person approval for deletion and role-based access." },
+  { q: 'Which currency will we pay in?', a: 'Your Echo Spaces licence is priced and invoiced in LKR. Your cloud provider bills separately, in US dollars, for the storage and computing you use. We help you size it during the licence call.' },
+  { q: 'Do we need our own cloud team?', a: 'No. We can set up and run the cloud account for you. The first year is free, and after that it continues as an optional paid service. Prefer to run it yourselves? We deploy it and support your IT team for the first year.' },
+  { q: 'What about records that are still on paper?', a: 'We help you plan digitisation, from what to scan first to how to describe it, so your archive arrives ready to preserve.' },
+  { q: 'Can we leave?', a: 'Yes, at any time. One export packages your files, catalogue records, folder structure, audit logs and permissions in an open format. And because Echo Spaces already runs in your own account, nothing is held anywhere else.' },
+];
+
+// Comparison page trust section. Cloud providers appear as names only (their logo licences don't cover this use);
+// tool logos are Simple Icons SVGs, shown to say what Echo Spaces is deployed with.
+export const trustClouds = ['AWS', 'Microsoft Azure', 'Google Cloud'];
+export const trustCertifications = ['ISO/IEC 27001', 'ISO/IEC 27017', 'ISO/IEC 27018', 'SOC 2'];
+export const trustComplianceLinks = [
+  { label: 'AWS', href: 'https://aws.amazon.com/compliance/programs/' },
+  { label: 'Azure', href: 'https://learn.microsoft.com/en-us/azure/compliance/' },
+  { label: 'Google Cloud', href: 'https://cloud.google.com/security/compliance' },
 ];
