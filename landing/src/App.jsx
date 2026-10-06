@@ -1,19 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
   Package, Graph, LinkSimple, Eye,
   UserCheck, EnvelopeSimple, LockKey, Key, ClockClockwise, Translate, WhatsappLogo, Phone, MapPin,
+  Pause, Play, ArrowUpRight,
 } from '@phosphor-icons/react';
 import Logo from './Logo.jsx';
 import AiSection from './AiSection.jsx';
 import { Icon, CheckList } from './ui.jsx';
 import RequestForm, { CTA } from './RequestForm.jsx';
-import { threats, exampleRecord, pillars, industries, localPoints } from './content.js';
+import { threats, exampleRecord, pillars, industries, localPoints, trustCertifications, trustComplianceLinks } from './content.js';
 import { COMPANY } from './company.js';
-import riskImg from '../images/banking.png';
-import valueImg from '../images/apperal2.jpg';
-import manuscriptsImg from '../images/tourism.png';
-import linkedObjectImg from '../images/hospitality.png';
+// Pexels licence (free, no attribution required) unless noted
+import riskImg from '../images/archive-drawers.jpg';
+import valueImg from '../images/fabric-sampler.jpg';
+import linkedObjectImg from '../images/architectural-drawing.jpg';
+import heroVideo from '../videos/film-inspection.mp4';
+import heroPoster from '../images/film-inspection-poster.jpg';
+// CC0, via Wikimedia Commons
+import manuscriptsImg from '../images/palm-leaf-atthakatha.jpg';
+import dockerLogo from '../images/logos/docker.svg';
+import terraformLogo from '../images/logos/terraform.svg';
+import opentofuLogo from '../images/logos/opentofu.svg';
+
+const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Hero loop: muted, pausable, and left on its poster frame for reduced motion
+function HeroVideo() {
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(!reducedMotion);
+  function toggle() {
+    const v = ref.current;
+    if (v.paused) { v.play().catch(() => {}); setPlaying(true); } else { v.pause(); setPlaying(false); }
+  }
+  return (
+    <div className="hero-media">
+      <video ref={el => { ref.current = el; if (el && !reducedMotion) { el.muted = true; el.play().catch(() => {}); } }}
+        src={heroVideo} poster={heroPoster} autoPlay={!reducedMotion} muted loop playsInline preload="metadata" aria-hidden="true" />
+      {!reducedMotion && (
+        <button type="button" className="hero-pause" onClick={toggle} aria-label={playing ? 'Pause background video' : 'Play background video'}>
+          {playing ? <Pause size={16} weight="fill" aria-hidden="true" /> : <Play size={16} weight="fill" aria-hidden="true" />}
+        </button>
+      )}
+    </div>
+  );
+}
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 
 export default function App() {
@@ -75,6 +106,7 @@ export default function App() {
               </form>
               <p className="hero-note">Free demo for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items.</p>
             </div>
+            <HeroVideo />
           </div>
         </section>
 
@@ -84,7 +116,7 @@ export default function App() {
             <p className="lede">Most archives exist for compliance and are rarely opened. Echo Spaces keeps every record authentic and makes it easy for any department to use.</p>
             <div className="why-grid">
               <div className="why-col">
-                <img className="why-img" src={riskImg} alt="Rows of grey archive boxes on mobile shelving in a secure records room" width="1408" height="768" loading="lazy" decoding="async" />
+                <img className="why-img" src={riskImg} alt="A long aisle of labelled wooden archive drawers in a records room" width="1200" height="800" loading="lazy" decoding="async" />
                 <Icon as={ShieldCheck} />
                 <h3>Kept safe</h3>
                 <p>Records that stand up in court, in audits and in disputes.</p>
@@ -95,7 +127,7 @@ export default function App() {
                 </ul>
               </div>
               <div className="why-col value">
-                <img className="why-img" src={valueImg} alt="Fabric swatches, pattern sheets and a garment design on screen in an apparel design studio" width="1168" height="784" loading="lazy" decoding="async" />
+                <img className="why-img" src={valueImg} alt="Hands turning through a ring-bound fabric sampler" width="1200" height="1800" loading="lazy" decoding="async" />
                 <Icon as={Lightbulb} />
                 <h3>Put to work</h3>
                 <p>Your history, ready for the teams building what comes next.</p>
@@ -116,10 +148,12 @@ export default function App() {
             <div className="industries" tabIndex={0} role="region" aria-label="Industries">
               {industries.map(i => (
                 <article key={i.name} className={`industry glass${i.featured ? ' featured' : ''}${i.wide ? ' wide' : ''}`}>
-                  <Icon as={i.icon} size={i.featured ? 32 : 22} />
-                  <div>
+                  {i.image && <img className="industry-img" src={i.image} alt={i.imageAlt} width="900" height="600" loading="lazy" decoding="async" />}
+                  <div className="industry-body">
+                    <Icon as={i.icon} size={i.featured ? 32 : 22} />
                     <h3>{i.name}</h3>
                     <p>{i.body}</p>
+                    {i.link && <a className="text-link" href={i.link.href} target="_blank" rel="noopener">{i.link.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
                   </div>
                 </article>
               ))}
@@ -130,7 +164,7 @@ export default function App() {
         <section id="threats">
           <div className="wrap">
             <h2>Cloud storage is not an archive.</h2>
-            <p className="lede">Collections fail slowly and quietly. Echo Spaces guards against the six most common causes.</p>
+            <p className="lede">Collections fail slowly and quietly. Even professional publishers struggle: a 2024 study of 7 million scholarly articles found 27.6% with no reliable preserved copy (<a href="https://doi.org/10.31274/jlsc.16288" target="_blank" rel="noopener">source</a>). Echo Spaces guards against the six most common causes.</p>
             <div className="threats">
               {threats.map(t => (
                 <article className="threat" key={t.title}>
@@ -154,11 +188,11 @@ export default function App() {
                 <div><Icon as={Eye} /><div><h3>Explore past designs safely</h3><p>Dimensions, materials and techniques sit beside high-resolution images, so teams can study designs without handling fragile originals.</p></div></div>
                 <div><Icon as={Graph} /><div><h3>One home for every department</h3><p>Archive records and object collections live in one system, so knowledge stops sitting in separate silos.</p></div></div>
               </div>
-              <img className="objects-img" src={linkedObjectImg} alt="Architectural drawings, a building model and archive photographs of the same hotel laid out together" width="1408" height="768" loading="lazy" decoding="async" />
+              <img className="objects-img" src={linkedObjectImg} alt="An architect drawing a building plan by hand" width="1200" height="800" loading="lazy" decoding="async" />
             </div>
             <div className="record glass" aria-label="Example of a linked object record">
               <p className="record-tag">Example record</p>
-              <img className="record-img" src={exampleRecord.image} alt={exampleRecord.imageAlt} width="1408" height="768" loading="lazy" decoding="async" />
+              <img className="record-img specimen" src={exampleRecord.image} alt={exampleRecord.imageAlt} width="960" height="1449" loading="lazy" decoding="async" />
               <div className="entity">
                 <Icon as={Package} size={28} />
                 <div><strong>{exampleRecord.entity}</strong><small>{exampleRecord.kind}</small></div>
@@ -221,14 +255,22 @@ export default function App() {
                 <span>AWS</span><span>Microsoft Azure</span><span>Google Cloud</span>
               </div>
               <div className="tooling">
-                {['docker', 'terraform', 'opentofu'].map(slug => (
-                  <div className="tool" key={slug}>
-                    <img src={`https://cdn.simpleicons.org/${slug}/0f172a`} alt="" width="32" height="32" loading="lazy" />
-                    {{ docker: 'Docker', terraform: 'Terraform', opentofu: 'OpenTofu' }[slug]}
+                {[['Docker', dockerLogo], ['Terraform', terraformLogo], ['OpenTofu', opentofuLogo]].map(([name, src]) => (
+                  <div className="tool" key={name}>
+                    <img src={src} alt="" width="32" height="32" loading="lazy" />
+                    {name}
                   </div>
                 ))}
               </div>
               <p className="note">Packaged as Docker containers and deployed with your provider's managed services, so it scales with your organisation.</p>
+              <h3 className="certs-title">Certified infrastructure</h3>
+              <ul className="cert-chips">{trustCertifications.map(c => <li key={c}>{c}</li>)}</ul>
+              <p className="note">These certifications belong to your cloud provider and cover their infrastructure. See them for{' '}
+                {trustComplianceLinks.map((l, i) => (
+                  <span key={l.label}>{i > 0 && (i === trustComplianceLinks.length - 1 ? ' and ' : ', ')}<a href={l.href} target="_blank" rel="noopener">{l.label}</a></span>
+                ))}.
+              </p>
+              <p className="trademark-note">AWS, Microsoft Azure, Google Cloud, Docker, Terraform and OpenTofu are trademarks of their respective owners. Echo Spaces is not affiliated with or endorsed by them.</p>
             </div>
           </div>
         </section>
@@ -236,7 +278,7 @@ export default function App() {
         <section className="local" id="sri-lanka">
           <div className="wrap">
             <div className="languages glass">
-              <img className="card-img" src={manuscriptsImg} alt="Palm-leaf manuscripts being digitised under a copy stand camera" width="1408" height="768" loading="lazy" decoding="async" />
+              <img className="card-img" src={manuscriptsImg} alt="Two leaves of a Sinhala palm-leaf manuscript, handwritten and bound with cord" width="1280" height="344" loading="lazy" decoding="async" />
               <Icon as={Translate} size={32} />
               <h2>Catalogue in Sinhala, Tamil and English.</h2>
               <p>Records, metadata and search work in all three languages, so collections are described the way your teams read and write.</p>
