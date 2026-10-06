@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Sparkle, HardDrives, HandPalm, Power, ArrowRight } from '@phosphor-icons/react';
 import { Icon } from './ui.jsx';
 import { aiFeatures } from './content.js';
+import LoopVideo from './LoopVideo.jsx';
 import vectorVideo from '../videos/vector-extraction.mp4';
+import vectorPoster from '../images/vector-extraction-poster.jpg';
 
 export default function AiSection() {
   const [ai, setAi] = useState(true);
@@ -41,9 +43,7 @@ export default function AiSection() {
             <p>Echo Spaces reads every file as it arrives and indexes it inside your own deployment. Anyone with access can ask a question in plain language and get an answer that links to the original records.</p>
             <a className="btn ai-video-more" href="/ask">See example answers<ArrowRight size={18} aria-hidden="true" /></a>
           </figcaption>
-          {/* React doesn't render the muted attribute, so some browsers block autoplay; mute and start it ourselves */}
-          <video src={vectorVideo} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
-            ref={v => { if (v) { v.muted = true; v.play().catch(() => {}); } }} />
+          <LoopVideo src={vectorVideo} poster={vectorPoster} lazy className="ai-video-media" />
         </figure>
 
         <div className="ai-points">

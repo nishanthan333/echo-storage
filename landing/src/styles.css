@@ -86,7 +86,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .footer-brand .logo { color: var(--text); margin-bottom: 8px; }
 .nav nav { display: flex; gap: 26px; margin-left: auto; }
 .nav nav a { color: var(--muted); text-decoration: none; font-size: .9375rem; }
-.nav nav a:hover { color: var(--text); }
+.nav nav a:hover, .nav nav a[aria-current="page"] { color: var(--text); }
+.nav nav a[aria-current="page"] { font-weight: 500; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+/* Holds a looping video and its pause button */
+.loop-media { position: relative; }
 .nav .btn { min-height: 44px; }
 
 /* Hero */

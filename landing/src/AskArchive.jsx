@@ -1,10 +1,11 @@
 import { LockKey, Quotes, HardDrives } from '@phosphor-icons/react';
+import { SiteHeader, SiteFooter } from './SiteChrome.jsx';
 import { Icon, CheckList } from './ui.jsx';
-import Logo from './Logo.jsx';
 import LoopVideo from './LoopVideo.jsx';
 import { askJourneys, askChats } from './content.js';
 import ChatDemo from './ChatDemo.jsx';
 import vectorVideo from '../videos/vector-extraction.mp4';
+import vectorPoster from '../images/vector-extraction-poster.jpg';
 // Pexels licence (free, no attribution required)
 import heroVideo from '../videos/finding-documents.mp4';
 import heroPoster from '../images/finding-documents-poster.jpg';
@@ -20,12 +21,7 @@ export default function AskArchive() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="nav-shell">
-        <header className="nav glass">
-          <Logo href="/" />
-          <a className="btn" href="/?request=demo#request" style={{ marginLeft: 'auto' }}>Request demo access</a>
-        </header>
-      </div>
+      <SiteHeader current="/ask" />
 
       <main id="main" className="guide">
         <section className="hero ask-hero">
@@ -84,9 +80,7 @@ export default function AskArchive() {
                   <li><strong>Answer</strong>Your question is matched to the most relevant passages, and the answer is written only from those.</li>
                 </ol>
               </figcaption>
-              {/* React doesn't render the muted attribute, so some browsers block autoplay; mute and start it ourselves */}
-              <video src={vectorVideo} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
-                ref={v => { if (v) { v.muted = true; v.play().catch(() => {}); } }} />
+              <LoopVideo src={vectorVideo} poster={vectorPoster} lazy className="ai-video-media" />
             </figure>
           </div>
         </section>
@@ -116,12 +110,7 @@ export default function AskArchive() {
         </section>
       </main>
 
-      <footer>
-        <div className="wrap">
-          <span>&copy; 2026 Echo Spaces</span>
-          <a href="/#ai">Back to the main site</a>
-        </div>
-      </footer>
+      <SiteFooter current="/ask" />
     </>
   );
 }

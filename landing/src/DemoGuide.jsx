@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Warning, Users, Package, CloudCheck, Sparkle, Power, LinkSimple, Check } from '@phosphor-icons/react';
+import { SiteHeader, SiteFooter } from './SiteChrome.jsx';
 import { Icon, CheckList } from './ui.jsx';
-import Logo from './Logo.jsx';
 import { aiFeatures, demoChecklist } from './content.js';
 import { DEMO_LIMITS } from './options.js';
 import demoImg from '../images/industrial.jpg';
@@ -23,12 +23,7 @@ export default function DemoGuide() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="nav-shell">
-        <header className="nav glass">
-          <Logo />
-          <a className="btn" href="/?request=licence#request" style={{ marginLeft: 'auto' }}>Book a licence call</a>
-        </header>
-      </div>
+      <SiteHeader current="/demo" cta={{ href: '/?request=licence#request', label: 'Book a licence call' }} />
 
       <main id="main" className="guide">
         <section className="guide-hero">
@@ -108,12 +103,7 @@ export default function DemoGuide() {
         </section>
       </main>
 
-      <footer>
-        <div className="wrap">
-          <span>&copy; 2026 Echo Spaces</span>
-          <a href="/">Back to the main site</a>
-        </div>
-      </footer>
+      <SiteFooter current="/demo" />
     </>
   );
 }
