@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   KEY, SCENES, loadState, persist, clearState, pick, next, back, skip, fromSaved,
-  sceneFromHash, safeStorage, isPhone, gate, savedDomain, TEST_KEY,
+  sceneFromHash, safeStorage, isPhone, gate, gateDesktop, savedDomain, pendingDomain, TEST_KEY,
 } from './state.js';
 
 // A localStorage stand-in backed by a plain object
@@ -217,5 +217,53 @@ describe('gate test mode (?onboarding=always)', () => {
   });
   it('still never shows onboarding on desktop', () => {
     expect(gate({ search: '?onboarding=always', phone: false, storage: done() })).toBe('site');
+  });
+});
+
+describe('gateDesktop', () => {
+  it('a first-time desktop visitor gets onboarding', () => {
+    expect(gateDesktop({ search: '', phone: false, storage: memory() })).toBe('onboarding');
+  });
+  it('phones never get the desktop onboarding', () => {
+    expect(gateDesktop({ search: '', phone: true, storage: memory() })).toBe('site');
+  });
+  it('a finished visitor gets the site', () => {
+    expect(gateDesktop({ search: '', phone: false, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'done' }) })).toBe('site');
+  });
+  it('a visitor who left mid-story gets onboarding again', () => {
+    expect(gateDesktop({ search: '', phone: false, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'in-progress' }) })).toBe('onboarding');
+  });
+  it('?onboarding=off skips it', () => {
+    expect(gateDesktop({ search: '?onboarding=off', phone: false, storage: memory() })).toBe('site');
+  });
+  it('?onboarding=reset clears progress and starts again', () => {
+    const s = saved({ v: 1, domain: 'tea', scene: 0, status: 'done' });
+    expect(gateDesktop({ search: '?onboarding=reset', phone: false, storage: s })).toBe('onboarding');
+    expect(KEY in s.data).toBe(false);
+  });
+  it('deep links go straight to the page and save nothing', () => {
+    const s = memory();
+    expect(gateDesktop({ search: '?request=demo', hash: '#request', phone: false, storage: s })).toBe('site');
+    expect(gateDesktop({ search: '', hash: '#industries', phone: false, storage: s })).toBe('site');
+    expect(KEY in s.data).toBe(false);
+  });
+  it('no storage, or storage that throws, means the site', () => {
+    expect(gateDesktop({ search: '', phone: false, storage: null })).toBe('site');
+    expect(gateDesktop({ search: '', phone: false, storage: blocked })).toBe('site');
+  });
+  it('the mobile gate still ignores desktops', () => {
+    expect(gate({ search: '', phone: false, storage: memory() })).toBe('site');
+  });
+});
+
+describe('pendingDomain', () => {
+  it('returns the industry of a visit left mid-story', () => {
+    expect(pendingDomain(saved({ v: 1, domain: 'bank', scene: 0, status: 'in-progress' }))).toBe('bank');
+  });
+  it('is null when finished, missing or unreadable', () => {
+    expect(pendingDomain(saved({ v: 1, domain: 'bank', scene: 0, status: 'done' }))).toBe(null);
+    expect(pendingDomain(memory())).toBe(null);
+    expect(pendingDomain(null)).toBe(null);
+    expect(pendingDomain(blocked)).toBe(null);
   });
 });
