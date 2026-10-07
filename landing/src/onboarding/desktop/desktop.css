@@ -83,3 +83,36 @@
 @media (prefers-reduced-motion: reduce) {
   .dob *, .dob { transition: none !important; }
 }
+
+/* Scroll stage: pinned by GSAP for five screens of scroll */
+.dob-stage { height: 100vh; padding: 0; overflow: hidden; background: radial-gradient(40rem 30rem at 20% 10%, var(--glow), transparent 70%), var(--bg); }
+.dob-stage-inner { position: relative; width: 100%; height: 100%; }
+.dob-canvas, .dob-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dob-photo { object-fit: cover; opacity: 0; transition: opacity .3s; }
+.dob-photo[data-on="true"] { opacity: 1; }
+.dob-progress { position: absolute; inset: 0 0 auto; height: 4px; z-index: 3; }
+.dob-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.dob-stage-skip { position: absolute; top: 20px; right: 24px; z-index: 3; }
+.dob-stage .dob-right, .dob-stage .dob-card { z-index: 2; }
+
+/* One text card at a time, crossfading with scroll */
+.dob-stage .dob-card { opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; pointer-events: none; }
+.dob-stage[data-scene="0"] .dob-card[data-k="0"],
+.dob-stage[data-scene="1"] .dob-card[data-k="1"],
+.dob-stage[data-scene="2"] .dob-card[data-k="2"],
+.dob-stage[data-scene="3"] .dob-card[data-k="3"],
+.dob-stage[data-scene="4"] .dob-card[data-k="4"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Right-hand pieces: the frames show during their scene (so the pixels have somewhere to land);
+   their pictures and text appear once the pixels rest on them */
+.dob-stage .dob-records, .dob-stage .dob-answer, .dob-stage .dob-icon { opacity: 0; transition: opacity .35s; }
+.dob-stage[data-scene="2"] .dob-records,
+.dob-stage[data-scene="3"] .dob-answer,
+.dob-stage[data-scene="4"] .dob-icon { opacity: 1; }
+.dob-stage .dob-records, .dob-stage .dob-answer, .dob-stage .dob-icon { grid-area: 1 / 1; }
+.dob-stage:not([data-rest="4"]) .dob-record-file img,
+.dob-stage:not([data-rest="4"]) .dob-record-body,
+.dob-stage:not([data-rest="6"]) .dob-answer > *,
+.dob-stage:not([data-rest="8"]) .dob-icon svg { opacity: 0; }
+.dob-stage .dob-record { background: transparent; }
+.dob-stage .dob-answer { background: rgb(255 255 255 / .88); }

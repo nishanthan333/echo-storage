@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import Logo from '../../Logo.jsx';
 import { JOURNEYS, OTHER } from '../journeys.js';
 import { persist, pendingDomain } from '../state.js';
@@ -7,6 +7,8 @@ import { StaticStory } from './Scenes.jsx';
 import './desktop.css';
 
 const MOTION = motionOK(window);
+// GSAP lives only in this chunk, so visitors who prefer less motion never download it
+const ScrollStory = lazy(() => import('./ScrollStory.jsx'));
 const scrollToEl = el => el?.scrollIntoView({ behavior: MOTION ? 'smooth' : 'auto' });
 
 // First-visit desktop onboarding at the top of the landing page: pick an industry, then a story about it.
@@ -28,7 +30,8 @@ export default function DesktopOnboarding({ storage, onPick }) {
     save({ screen: 'scene', domain: d.id, scene: 0 });
     onPick(d.id);
     setJourney(d);
-    requestAnimationFrame(() => scrollToEl(story.current));
+    // With the scroll story, it scrolls itself in once its pin is set up (a pin refresh cancels a smooth scroll)
+    if (!MOTION || d.id === journey?.id) requestAnimationFrame(() => scrollToEl(story.current));
   }
   // Finishing the story, or skipping, marks the onboarding done (keeping the industry if one was picked)
   const finish = () => save({ screen: 'site', domain: journey?.id ?? pending });
@@ -58,7 +61,11 @@ export default function DesktopOnboarding({ storage, onPick }) {
         </fieldset>
         <p className="dob-hint">{journey ? 'Scroll ↓' : 'Pick your world, then scroll ↓'}</p>
       </section>
-      <div ref={story}>{journey && <StaticStory key={journey.id} journey={journey} />}</div>
+      <div ref={story}>
+        {journey && (MOTION
+          ? <Suspense fallback={<div style={{ minHeight: '100vh' }} />}><ScrollStory key={journey.id} journey={journey} onEnd={finish} onReady={() => scrollToEl(story.current)} /></Suspense>
+          : <StaticStory key={journey.id} journey={journey} />)}
+      </div>
     </div>
   );
 }
