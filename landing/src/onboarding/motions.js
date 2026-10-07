@@ -1,4 +1,22 @@
-import { sampleImage, sampleMask, pointIn, grey, easeInOut, particleBudget, stepFor } from './PixelSwarm.js';
+import { sampleImage, sampleMask, pointIn, easeInOut, particleBudget, stepFor } from './PixelSwarm.js';
+
+// Scene 2 timing (ms): decay spreads out from a few spots over `spread`; each pixel then takes `grey` to
+// lose its colour and `fall` to crumble off the screen. `total` leaves the last pixels time to finish.
+export const DECAY = { spread: 2200, jitter: 250, grey: 450, fall: 1000, total: 3900 };
+
+// Where one pixel is in its decay at time t, given when it starts: null before it starts,
+// otherwise how grey it is and how far it has fallen (both 0..1)
+export function decayAt(start, t) {
+  if (!(t >= start)) return null;
+  const e = t - start;
+  return { grey: Math.min(1, e / DECAY.grey), fall: Math.min(1, Math.max(0, (e - DECAY.grey) / DECAY.fall)) };
+}
+
+function drawCover(ctx, img, width, height) {
+  const s = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+  const w = img.naturalWidth * s, h = img.naturalHeight * s;
+  ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
+}
 
 // Draw `url` like object-fit: cover into a width x height canvas and sample it into particles.
 // If the photo fails to load, sample a gradient in the domain's colours, so the swarm still has something to show.
@@ -11,9 +29,7 @@ export async function photoParticles(url, width, height, step, colours) {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const s = Math.max(width / img.naturalWidth, height / img.naturalHeight);
-    const w = img.naturalWidth * s, h = img.naturalHeight * s;
-    ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
+    drawCover(ctx, img, width, height);
   } catch {
     const g = ctx.createLinearGradient(0, 0, width, height);
     colours.forEach((col, i) => g.addColorStop(i / (colours.length - 1), col));
@@ -79,13 +95,46 @@ export async function playScene(n, { swarm, journey, stage, from, live }) {
   }
 
   if (n === 1) {
-    // What goes wrong: patches of the photo turn grey and drift away
-    const centres = Array.from({ length: 5 }, () => ({ x: Math.random() * box.width, y: Math.random() * box.height * 0.7 }));
-    const hit = p => centres.some(c => Math.hypot(p.hx - c.x, p.hy - c.y) < box.width * 0.22);
-    return swarm.animateTo(
-      p => (hit(p) ? { x: p.hx + (Math.random() - 0.5) * 60, y: p.hy + 40 + Math.random() * 120, color: grey(p.hc) } : home(p)),
-      { duration: 1400, size: swarm.step, ease: easeInOut, delay: () => Math.random() * 400 },
-    );
+    // What goes wrong: decay spreads out from three spots. The photo stays sharp; each pixel the decay reaches
+    // turns grey, then crumbles off the bottom of the screen, leaving a dark gap behind.
+    const { ctx } = swarm;
+    const s = swarm.step, W = box.width, H = box.height;
+    const photo = stage.querySelector('.ob-photo');
+    const sharp = photo?.complete && photo.naturalWidth > 0;
+    const seeds = Array.from({ length: 3 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.7 }));
+    const reach = W * 0.26;
+    for (const p of swarm.particles) {
+      const d = Math.min(...seeds.map(c => Math.hypot(p.hx - c.x, p.hy - c.y)));
+      p.start = d < reach ? (d / reach) * DECAY.spread + Math.random() * DECAY.jitter : Infinity;
+      p.drift = (Math.random() - 0.5) * 40;
+      p.stays = Math.random() < 0.3; // left behind as grey specks, so the damage looks ragged rather than punched out
+      p.rgb ??= p.hc.match(/\d+/g).map(Number);
+    }
+    return swarm.play(t => {
+      ctx.clearRect(0, 0, W, H);
+      if (sharp) drawCover(ctx, photo, W, H);
+      else for (const p of swarm.particles) { ctx.fillStyle = p.hc; ctx.fillRect(p.hx, p.hy, s, s); }
+      // Two passes, so a falling pixel is never erased by a gap it passes over
+      const moving = [];
+      for (const p of swarm.particles) {
+        const d = decayAt(p.start, t);
+        if (!d) { p.x = p.hx; p.y = p.hy; p.color = p.hc; continue; }
+        if (p.stays) d.fall = 0;
+        const [r, g, b] = p.rgb, v = r * 0.3 + g * 0.59 + b * 0.11;
+        const mix = c => Math.round(c + (v - c) * d.grey);
+        p.color = `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+        p.x = p.hx + p.drift * d.fall;
+        p.y = p.hy + d.fall * d.fall * (H + s - p.hy);
+        if (d.fall > 0) ctx.clearRect(p.hx, p.hy, s, s);
+        if (d.fall < 1) moving.push([p, d.fall]);
+      }
+      for (const [p, fall] of moving) {
+        ctx.globalAlpha = 1 - fall * 0.8;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, s, s);
+      }
+      ctx.globalAlpha = 1;
+    }, DECAY.total);
   }
 
   if (n === 2) {

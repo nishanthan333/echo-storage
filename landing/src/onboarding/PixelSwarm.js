@@ -141,6 +141,32 @@ export class PixelSwarm {
     });
   }
 
+  // Run a custom timed animation: render(elapsedMs) draws each frame, and render(duration) is the end state.
+  // Resolves at the end, or at once on snap(), with the same slow-frame bail-out as animateTo.
+  play(render, duration) {
+    this.snap();
+    return new Promise(resolve => {
+      const start = performance.now();
+      let last = start;
+      let slow = 0;
+      this.finish = () => {
+        cancelAnimationFrame(this.raf);
+        this.finish = null;
+        render(duration);
+        resolve();
+      };
+      const frame = now => {
+        slow = now - last > 50 ? slow + 1 : 0;
+        last = now;
+        const t = now - start;
+        if (slow >= 2 || t >= duration) return this.finish();
+        render(t);
+        this.raf = requestAnimationFrame(frame);
+      };
+      this.raf = requestAnimationFrame(frame);
+    });
+  }
+
   // Finish the running animation at once (used when the visitor taps on, or the scene changes)
   snap() {
     this.finish?.();

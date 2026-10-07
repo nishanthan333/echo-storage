@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { easeOut, easeInOut, particleBudget, stepFor, motionOK, sampleImage, sampleMask, pointIn, grey, PixelSwarm } from './PixelSwarm.js';
 
 // An ImageData-like object from a list of [r, g, b, a] pixels, row by row
@@ -162,5 +162,57 @@ describe('PixelSwarm', () => {
     expect(sw.size).toBe(8);
     expect(sw.particles[0].x).toBe(20);
     expect(sw.particles[0].y).toBe(20);
+  });
+});
+
+describe('PixelSwarm.play', () => {
+  const savedRaf = globalThis.requestAnimationFrame;
+  const savedCaf = globalThis.cancelAnimationFrame;
+  const savedNow = performance.now;
+  let frames, clock;
+  const canvas = { width: 0, height: 0, getContext: () => ({ setTransform() {}, clearRect() {}, fillRect() {}, fillStyle: '' }) };
+  // Drive requestAnimationFrame by hand: tick(ms) advances the clock and runs the pending frame
+  const tick = ms => { clock += ms; const f = frames.shift(); f?.(clock); };
+
+  beforeEach(() => {
+    frames = [];
+    clock = 0;
+    performance.now = () => clock;
+    globalThis.requestAnimationFrame = cb => { frames.push(cb); return frames.length; };
+    globalThis.cancelAnimationFrame = () => { frames = []; };
+  });
+  afterEach(() => {
+    globalThis.requestAnimationFrame = savedRaf;
+    globalThis.cancelAnimationFrame = savedCaf;
+    performance.now = savedNow;
+  });
+
+  it('renders each frame with the elapsed time and ends on the final frame', async () => {
+    const seen = [];
+    const done = new PixelSwarm(canvas).play(t => seen.push(t), 100);
+    tick(40);
+    tick(40);
+    tick(40);
+    await done;
+    expect(seen).toEqual([40, 80, 100]);
+  });
+
+  it('snap() jumps straight to the final frame and resolves', async () => {
+    const seen = [];
+    const sw = new PixelSwarm(canvas);
+    const done = sw.play(t => seen.push(t), 1000);
+    tick(30);
+    sw.snap();
+    await done;
+    expect(seen).toEqual([30, 1000]);
+  });
+
+  it('finishes at once after two slow frames in a row', async () => {
+    const seen = [];
+    const done = new PixelSwarm(canvas).play(t => seen.push(t), 5000);
+    tick(60);
+    tick(60);
+    await done;
+    expect(seen).toEqual([60, 5000]);
   });
 });
