@@ -26,12 +26,18 @@ export default function Onboarding({ storage, onDone }) {
   // Scene index of the current history entry, and whether we are walking history back to the base entry to finish
   const pos = useRef(base.current);
   const finishing = useRef(false);
+  // True from an in-app history.back() until its popstate arrives, so a quick double tap on Back can't pop twice
+  const popping = useRef(false);
+  const popTimer = useRef(0);
+  // Set once a journey has been shown, so a picker that follows it takes focus
+  const mounted = useRef(initial.screen === 'scene');
 
   // Save progress on every change. Finishing hands over to the site.
   useEffect(() => {
     try { persist(storage, view); } catch {}
     if (view.screen !== 'site') {
       pos.current = view.screen === 'scene' ? view.scene : -1;
+      if (view.screen === 'scene') mounted.current = true;
       return;
     }
     // Drop the scene entries we pushed, so the site's back gesture leaves onboarding instead of stepping through scenes
@@ -59,11 +65,11 @@ export default function Onboarding({ storage, onDone }) {
 
   // The browser back button and the back gesture step through scenes
   useEffect(() => {
-    const onPop = () => finishing.current || setView(v => {
+    const onPop = () => finishing.current || (popping.current = false, clearTimeout(popTimer.current), setView(v => {
       const n = sceneFromHash(location.hash);
       if (n < 0) return { screen: 'picker' };
       return v.domain ? { screen: 'scene', domain: v.domain, scene: n } : v;
-    });
+    }));
     addEventListener('popstate', onPop);
     return () => removeEventListener('popstate', onPop);
   }, []);
@@ -75,7 +81,13 @@ export default function Onboarding({ storage, onDone }) {
 
   // In-app Back undoes the push (so the system back gesture stays in step); at the base entry there is nothing to undo
   function goBack() {
-    if (view.screen === 'scene' && view.scene > base.current) { history.back(); return; }
+    if (popping.current) return;
+    if (view.screen === 'scene' && view.scene > base.current) {
+      popping.current = true;
+      popTimer.current = setTimeout(() => { popping.current = false; }, 500);
+      history.back();
+      return;
+    }
     const v = back(view);
     history.replaceState(null, '', v.screen === 'scene' ? `#s${v.scene + 1}` : here());
     base.current = v.screen === 'scene' ? v.scene : -1;
@@ -83,7 +95,7 @@ export default function Onboarding({ storage, onDone }) {
   }
 
   if (view.screen === 'picker') {
-    return <Picker onPick={(id, rect) => { from.current = rect; go(pick(id)); }} />;
+    return <Picker focusOnMount={mounted.current} onPick={(id, rect) => { from.current = rect; go(pick(id)); }} />;
   }
   if (view.screen === 'site') return null;
   const journey = JOURNEYS.find(j => j.id === view.domain);
@@ -95,11 +107,14 @@ export default function Onboarding({ storage, onDone }) {
   );
 }
 
-function Picker({ onPick }) {
+function Picker({ onPick, focusOnMount }) {
+  const heading = useRef(null);
+  // Back from a journey unmounts the focused button, so put focus on the heading (not on the page's very first load)
+  useEffect(() => { if (focusOnMount) heading.current?.focus({ preventScroll: true }); }, []);
   return (
     <main className="ob ob-picker">
       <p className="eyebrow">Welcome to Echo Spaces</p>
-      <h1>Which world are you from?</h1>
+      <h1 ref={heading} tabIndex={-1}>Which world are you from?</h1>
       <fieldset className="ob-tiles">
         <legend className="sr">Choose your industry</legend>
         {[...JOURNEYS, OTHER].map((d, i) => (

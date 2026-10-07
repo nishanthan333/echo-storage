@@ -3,7 +3,17 @@ import { JOURNEYS, OTHER, tailorIndustries } from './journeys.js';
 import { DOMAIN_IDS } from './state.js';
 import { industries } from '../content.js';
 
+const lin = c => (c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const luminance = hex => {
+  const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrastOnWhite = hex => 1.05 / (luminance(hex) + 0.05);
+
 describe('JOURNEYS data', () => {
+  it.each(JOURNEYS.map(j => [j.id, j.accent]))('%s accent keeps 5.3:1 on white (4.5:1 on 92% glass)', (_, accent) => {
+    expect(contrastOnWhite(accent)).toBeGreaterThanOrEqual(5.3);
+  });
   it('has one journey per domain, in order', () => {
     expect(JOURNEYS.map(j => j.id)).toEqual(DOMAIN_IDS);
   });

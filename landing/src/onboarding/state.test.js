@@ -150,6 +150,19 @@ describe('gate', () => {
     expect(gate({ search: '?onboarding=reset', phone: true, storage: s })).toBe('onboarding');
     expect(KEY in s.data).toBe(false);
   });
+  it('a ?request= deep link gets the site and saves nothing', () => {
+    const s = memory();
+    expect(gate({ search: '?request=demo', hash: '#request', phone: true, storage: s })).toBe('site');
+    expect(gate({ search: '?request=licence', hash: '', phone: true, storage: s })).toBe('site');
+    expect(KEY in s.data).toBe(false);
+  });
+  it('a non-scene hash such as #request gets the site', () => {
+    expect(gate({ search: '', hash: '#request', phone: true, storage: memory() })).toBe('site');
+  });
+  it('a scene hash with no saved state still gets onboarding', () => {
+    expect(gate({ search: '', hash: '#s3', phone: true, storage: memory() })).toBe('onboarding');
+    expect(gate({ search: '', hash: '', phone: true, storage: memory() })).toBe('onboarding');
+  });
   it('no storage means the site', () => {
     expect(gate({ search: '', phone: true, storage: null })).toBe('site');
   });

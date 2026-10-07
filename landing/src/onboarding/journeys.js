@@ -35,7 +35,7 @@ export const JOURNEYS = [
   {
     id: 'tea', label: 'Tea and plantations', short: 'tea', icon: Leaf,
     photo: teaImg, thumb: teaThumb, photoAlt: 'Terraced tea plantations on a hillside in Sri Lanka under a clear blue sky',
-    accent: '#15803d', glow: 'rgb(34 197 94 / .3)',
+    accent: '#166534', glow: 'rgb(34 197 94 / .3)',
     hero: 'Generations of estate records, one search away.',
     sub: 'Brand heritage, packaging history, estate records and export documents in one place.',
     risk: { title: 'Fading on paper', body: 'Estate ledgers, tin labels and export papers are fading in cupboards, and many exist as a single copy.' },

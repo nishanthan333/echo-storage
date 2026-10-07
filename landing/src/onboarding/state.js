@@ -65,13 +65,15 @@ export const isPhone = (win = globalThis) => Boolean(win.matchMedia?.('(max-widt
 
 // 'onboarding' or 'site'. Never throws: without working storage the visitor always gets the site.
 // ?onboarding=off skips it and ?onboarding=reset clears progress first (for QA).
-export function gate({ search, phone, storage }) {
+export function gate({ search, hash = '', phone, storage }) {
   if (!storage) return 'site';
   try {
     const flag = new URLSearchParams(search).get('onboarding');
     if (flag === 'off') return 'site';
     if (flag === 'reset') clearState(storage);
     if (!phone) return 'site';
+    // Deep links from the site's own pages (?request=…#request) go straight to the page; nothing is saved, so the next plain visit still gets onboarding
+    if (new URLSearchParams(search).has('request') || (hash && sceneFromHash(hash) < 0)) return 'site';
     return loadState(storage)?.status === 'done' ? 'site' : 'onboarding';
   } catch {
     return 'site';

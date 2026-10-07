@@ -20,7 +20,7 @@ class OnboardingGuard extends Component {
 }
 
 function Root() {
-  const [onboarding, setOnboarding] = useState(() => gate({ search: location.search, phone: isPhone(), storage }) === 'onboarding');
+  const [onboarding, setOnboarding] = useState(() => gate({ search: location.search, hash: location.hash, phone: isPhone(), storage }) === 'onboarding');
   if (!onboarding) return <App />;
   return (
     <OnboardingGuard>
