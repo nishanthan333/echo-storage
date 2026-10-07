@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useState } from 'react';
 import {
   ShieldCheck, Lightbulb, Globe, Code, ArrowRight,
   Package, Graph, LinkSimple, Eye,
@@ -25,12 +25,23 @@ import terraformLogo from '../images/logos/terraform.svg';
 import opentofuLogo from '../images/logos/opentofu.svg';
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 import { JOURNEYS, tailorIndustries } from './onboarding/journeys.js';
-import { savedDomain, clearState, safeStorage } from './onboarding/state.js';
+import { savedDomain, clearState, safeStorage, gateDesktop, isPhone } from './onboarding/state.js';
+
+// First-time desktop visitors get the scroll onboarding above the page; nobody else downloads it
+const DesktopOnboarding = lazy(() => import('./onboarding/desktop/DesktopOnboarding.jsx'));
+
+// If the desktop onboarding fails to load or crashes, show nothing: the landing page below always works
+class QuietGuard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 export default function App() {
   const { govern, acquire, discover, exit } = pillars;
   // Phone visitors who finished the onboarding see the page tailored to their industry (null for Other and desktop)
-  const [journey] = useState(() => JOURNEYS.find(j => j.id === savedDomain(safeStorage())) ?? null);
+  const [journey, setJourney] = useState(() => JOURNEYS.find(j => j.id === savedDomain(safeStorage())) ?? null);
+  const [desktopOnboarding] = useState(() => gateDesktop({ search: location.search, hash: location.hash, phone: isPhone(), storage: safeStorage() }) === 'onboarding');
   function changeIndustry() {
     const s = safeStorage();
     if (s) clearState(s);
@@ -64,6 +75,13 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      {desktopOnboarding && (
+        <QuietGuard>
+          <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+            <DesktopOnboarding storage={safeStorage()} onPick={id => setJourney(JOURNEYS.find(j => j.id === id) ?? null)} />
+          </Suspense>
+        </QuietGuard>
+      )}
 
       <div className="nav-shell">
         <header className="nav glass">
