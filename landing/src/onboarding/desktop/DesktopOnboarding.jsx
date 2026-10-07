@@ -17,6 +17,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
   const [journey, setJourney] = useState(null);
   const [pending] = useState(() => pendingDomain(storage));
   const story = useRef(null);
+  const pickY = useRef(0);
   const save = view => { try { persist(storage, view); } catch {} };
 
   function choose(d) {
@@ -30,8 +31,11 @@ export default function DesktopOnboarding({ storage, onPick }) {
     save({ screen: 'scene', domain: d.id, scene: 0 });
     onPick(d.id);
     setJourney(d);
-    // With the scroll story, it scrolls itself in once its pin is set up (a pin refresh cancels a smooth scroll)
-    if (!MOTION || d.id === journey?.id) requestAnimationFrame(() => scrollToEl(story.current));
+    // A new scroll story scrolls itself in once its pin is measured (a pin refresh would cancel a smooth scroll);
+    // otherwise (static story, or the same industry again) scroll now
+    pickY.current = window.scrollY;
+    if (!MOTION) requestAnimationFrame(() => scrollToEl(story.current));
+    else if (d.id === journey?.id) window.scrollTo({ top: story.current.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
   }
   // Finishing the story, or skipping, marks the onboarding done (keeping the industry if one was picked)
   const finish = () => save({ screen: 'site', domain: journey?.id ?? pending });
@@ -63,7 +67,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
       </section>
       <div ref={story}>
         {journey && (MOTION
-          ? <Suspense fallback={<div style={{ minHeight: '100vh' }} />}><ScrollStory key={journey.id} journey={journey} onEnd={finish} onReady={() => scrollToEl(story.current)} /></Suspense>
+          ? <Suspense fallback={<div style={{ minHeight: '100vh' }} />}><ScrollStory key={journey.id} journey={journey} onEnd={finish} scrollFrom={pickY.current} smooth /></Suspense>
           : <StaticStory key={journey.id} journey={journey} />)}
       </div>
     </div>

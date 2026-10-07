@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SceneCard, Search, Records, Answer, IconMark } from './Scenes.jsx';
-import { buildLayouts, drawAt, sceneAt, restingLayout, typedChars, desktopBudget, PHOTO_LAYOUTS } from './scrollSwarm.js';
+import { buildLayouts, drawAt, sceneAt, restingLayout, typedChars, desktopBudget } from './scrollSwarm.js';
 import { WIDE_PHOTOS } from './widePhotos.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -10,7 +10,7 @@ const SCENES = 5;
 
 // The pinned full-bleed stage. Scroll progress p (0–5) drives everything: the canvas frame, which text card
 // shows, the typed question and the progress bar. Nothing animates on a timer, so scrolling up rewinds it.
-export default function ScrollStory({ journey: j, onEnd, onReady }) {
+export default function ScrollStory({ journey: j, onEnd, scrollFrom, smooth }) {
   const root = useRef(null);
   const stage = useRef(null);
   const canvas = useRef(null);
@@ -20,34 +20,38 @@ export default function ScrollStory({ journey: j, onEnd, onReady }) {
 
   // A layout effect, so GSAP's pin wrapper is removed before React removes the DOM it was wrapped around
   useLayoutEffect(() => {
-    let live = true, built = null, p = 0, frame = 0, timer = 0;
+    let live = true, built = null, p = 0, frame = 0, frame2 = 0, frame3 = 0, buildId = 0, size = '';
     const ctx = canvas.current.getContext('2d');
     const photos = WIDE_PHOTOS[j.id];
 
     function paint() {
       frame = 0;
-      if (!built) return;
-      drawAt(ctx, built.layouts, p, built.width, built.height);
       const rest = restingLayout(p);
       root.current.dataset.scene = sceneAt(p);
       root.current.dataset.rest = rest ?? '';
-      // At rest on a photo, the sharp photo fades in over the pixels
-      const k = PHOTO_LAYOUTS.indexOf(rest);
-      if (k >= 0 && photo.current.getAttribute('src') !== photos[k]) photo.current.src = photos[k];
-      photo.current.dataset.on = k >= 0;
+      // The sharp photo fades in only where the pixels rest on the main photo. The mid-story photos (layouts 3, 5, 7)
+      // are passed in about 20px of scroll, so showing them would only flicker.
+      if (photo.current.getAttribute('src') !== photos[0]) photo.current.src = photos[0];
+      photo.current.dataset.on = rest === 1;
       typed.current.textContent = j.ask.question.slice(0, typedChars(p, j.ask.question.length));
       bar.current.style.transform = `scaleX(${p / SCENES})`;
+      if (built) drawAt(ctx, built.layouts, p, built.width, built.height);
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
 
+    // The old layouts keep drawing until the new ones are ready; a generation counter drops stale results
     async function build() {
-      const dpr = Math.min(2, devicePixelRatio || 1);
+      const gen = ++buildId;
       const r = stage.current.getBoundingClientRect();
+      const next = await buildLayouts({ journey: j, photos, stage: stage.current, budget: desktopBudget(navigator), live: () => live });
+      if (!next || !live || gen !== buildId) return;
+      const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.current.width = Math.round(r.width * dpr);
       canvas.current.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const next = await buildLayouts({ journey: j, photos, stage: stage.current, budget: desktopBudget(navigator), live: () => live });
-      if (next && live) { built = next; schedule(); }
+      built = next;
+      size = `${r.width}x${r.height}`;
+      schedule();
     }
     build();
 
@@ -62,22 +66,30 @@ export default function ScrollStory({ journey: j, onEnd, onReady }) {
       onLeave: onEnd,
     });
 
-    const ready = setTimeout(() => onReady?.(), 100);
-
-    // Rebuild the layouts for a new window size (ScrollTrigger refreshes the pin itself)
-    const onResize = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { built = null; build(); }, 200);
+    // After ScrollTrigger has measured the pin: scroll to the stage (unless the visitor already moved on),
+    // and rebuild the layouts whenever the stage size changed (window resize)
+    let scrolled = scrollFrom == null;
+    const onRefresh = () => {
+      if (!scrolled) {
+        scrolled = true;
+        // One frame later: ScrollTrigger restores the old scroll position at the end of its refresh
+        frame3 = requestAnimationFrame(() => {
+          if (live && Math.abs(scrollY - scrollFrom) < 40) scrollTo({ top: trigger.start, behavior: smooth ? 'smooth' : 'auto' });
+        });
+      }
+      const r = stage.current.getBoundingClientRect();
+      if (`${r.width}x${r.height}` !== size) build();
     };
-    addEventListener('resize', onResize);
+    ScrollTrigger.addEventListener('refresh', onRefresh);
+    if (!scrolled) frame2 = requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
       live = false;
       trigger.kill();
       cancelAnimationFrame(frame);
-      clearTimeout(ready);
-      clearTimeout(timer);
-      removeEventListener('resize', onResize);
+      cancelAnimationFrame(frame2);
+      cancelAnimationFrame(frame3);
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
     };
   }, [j]);
 
