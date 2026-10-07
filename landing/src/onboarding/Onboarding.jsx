@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, MagnifyingGlass } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, MagnifyingGlass, FileText, CheckCircle } from '@phosphor-icons/react';
 import { JOURNEYS, OTHER } from './journeys.js';
 import { SCENES, loadState, persist, fromSaved, pick, next, back, skip, sceneFromHash } from './state.js';
 import { PixelSwarm, motionOK } from './PixelSwarm.js';
@@ -7,6 +7,8 @@ import { playScene } from './motions.js';
 import './onboarding.css';
 
 const MOTION = motionOK(window);
+// Example version counts for the three records on the "Kept safe" scene
+const RECORD_VERSIONS = [4, 2, 7];
 // The current URL without the ?onboarding= switch (and without the hash), so a reload doesn't restart onboarding
 const here = () => {
   const q = new URLSearchParams(location.search);
@@ -264,11 +266,18 @@ function Scene({ n, journey: j, heading, onFinish }) {
   if (n === 2) {
     return (
       <section className="ob-scene" aria-labelledby="ob-h">
-        <div className="ob-records" aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) => (
-            <div key={i} className="ob-record" data-swarm-card>{i % 4 === 0 && <span>{j.records[i / 4]}</span>}</div>
+        <ul className="ob-records">
+          {j.records.map((name, i) => (
+            <li key={name} className="ob-record">
+              {/* The "file" the pixels pour into */}
+              <div className="ob-record-file" data-swarm-card><FileText size={28} aria-hidden="true" /></div>
+              <div className="ob-record-body">
+                <p className="ob-record-name">{name}</p>
+                <p><CheckCircle size={16} weight="fill" aria-hidden="true" />Checked today · {RECORD_VERSIONS[i]} versions</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
         <Card eyebrow="Kept safe" title="Every record checked, and linked to its story." heading={heading}>
           <p>Echo Spaces checks every file for silent damage, keeps every version, and needs two people to approve a deletion.</p>
         </Card>
