@@ -7,7 +7,13 @@ import { playScene } from './motions.js';
 import './onboarding.css';
 
 const MOTION = motionOK(window);
-const here = () => location.pathname + location.search;
+// The current URL without the ?onboarding= switch (and without the hash), so a reload doesn't restart onboarding
+const here = () => {
+  const q = new URLSearchParams(location.search);
+  q.delete('onboarding');
+  const rest = q.toString();
+  return location.pathname + (rest ? `?${rest}` : '');
+};
 
 // First-visit phone onboarding: pick a domain, then a 5-scene journey made for it, then the (tailored) landing page.
 // See docs/superpowers/specs/2026-10-07-mobile-onboarding-journey-design.md
@@ -15,14 +21,35 @@ export default function Onboarding({ storage, onDone }) {
   const [initial] = useState(() => fromSaved(loadState(storage)));
   const [view, setView] = useState(initial);
   const from = useRef(null);
+  // Scene index of the history entry the journey started on (-1: the picker's entry; a resumed visitor starts on their scene's entry)
+  const base = useRef(initial.screen === 'scene' ? initial.scene : -1);
+  // Scene index of the current history entry, and whether we are walking history back to the base entry to finish
+  const pos = useRef(base.current);
+  const finishing = useRef(false);
 
   // Save progress on every change. Finishing hands over to the site.
   useEffect(() => {
     try { persist(storage, view); } catch {}
-    if (view.screen === 'site') {
+    if (view.screen !== 'site') {
+      pos.current = view.screen === 'scene' ? view.scene : -1;
+      return;
+    }
+    // Drop the scene entries we pushed, so the site's back gesture leaves onboarding instead of stepping through scenes
+    const steps = pos.current - base.current;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      removeEventListener('popstate', finish);
       history.replaceState(null, '', here());
       onDone();
-    }
+    };
+    if (steps > 0) {
+      finishing.current = true;
+      addEventListener('popstate', finish);
+      setTimeout(finish, 600); // in case the browser never reports the pop
+      history.go(-steps);
+    } else finish();
   }, [view]);
 
   // Match the address bar to the starting screen (a shared #s3 link without saved progress shows the picker)
@@ -32,7 +59,7 @@ export default function Onboarding({ storage, onDone }) {
 
   // The browser back button and the back gesture step through scenes
   useEffect(() => {
-    const onPop = () => setView(v => {
+    const onPop = () => finishing.current || setView(v => {
       const n = sceneFromHash(location.hash);
       if (n < 0) return { screen: 'picker' };
       return v.domain ? { screen: 'scene', domain: v.domain, scene: n } : v;
@@ -41,21 +68,29 @@ export default function Onboarding({ storage, onDone }) {
     return () => removeEventListener('popstate', onPop);
   }, []);
 
-  function go(v, forward) {
-    if (v.screen === 'scene') history[forward ? 'pushState' : 'replaceState'](null, '', `#s${v.scene + 1}`);
-    if (v.screen === 'picker') history.replaceState(null, '', here());
+  function go(v) {
+    if (v.screen === 'scene') history.pushState(null, '', `#s${v.scene + 1}`);
+    setView(v);
+  }
+
+  // In-app Back undoes the push (so the system back gesture stays in step); at the base entry there is nothing to undo
+  function goBack() {
+    if (view.screen === 'scene' && view.scene > base.current) { history.back(); return; }
+    const v = back(view);
+    history.replaceState(null, '', v.screen === 'scene' ? `#s${v.scene + 1}` : here());
+    base.current = v.screen === 'scene' ? v.scene : -1;
     setView(v);
   }
 
   if (view.screen === 'picker') {
-    return <Picker onPick={(id, rect) => { from.current = rect; go(pick(id), true); }} />;
+    return <Picker onPick={(id, rect) => { from.current = rect; go(pick(id)); }} />;
   }
   if (view.screen === 'site') return null;
   const journey = JOURNEYS.find(j => j.id === view.domain);
   return (
     <Journey
       key={journey.id} journey={journey} scene={view.scene} resumed={view === initial} from={from}
-      onNext={() => go(next(view), true)} onBack={() => go(back(view), false)} onSkip={() => go(skip(view), true)}
+      onNext={() => go(next(view))} onBack={goBack} onSkip={() => go(skip(view))}
     />
   );
 }
@@ -135,6 +170,7 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
 
   useEffect(() => {
     const onKey = e => {
+      if (e.repeat) return;
       if (e.key === 'ArrowRight') onNext();
       if (e.key === 'ArrowLeft') onBack();
     };
@@ -154,7 +190,7 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
     }
   };
   const onClick = e => {
-    if (swipe.current?.moved || e.target.closest('button, a')) return;
+    if (swipe.current?.moved || e.target.closest('button, a, .ob-nav, .ob-top, .ob-note')) return;
     if (e.clientX < innerWidth / 3) onBack(); else onNext();
   };
 
