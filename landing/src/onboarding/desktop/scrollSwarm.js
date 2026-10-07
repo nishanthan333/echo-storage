@@ -148,13 +148,9 @@ export async function buildLayouts({ journey, photos, stage, budget, live }) {
   };
   const [main, s3, s4, s5] = await Promise.all(photos.map(url => photoParticles(url, width, height, step, fallback)));
   const files = [...stage.querySelectorAll('[data-swarm-card]')];
-  // Filter out cards with zero or near-zero size to prevent IndexSizeError in canvas
-  const validCards = files.filter(el => {
-    const r = rel(el);
-    return r.width >= 1 && r.height >= 1;
-  });
-  const pictures = await Promise.all(validCards.map((el, k) => {
-    const r = rel(el);
+  // Filter out cards with zero or near-zero size to prevent IndexSizeError in canvas, keeping original indices
+  const cardInfo = files.map((el, k) => ({ r: rel(el), k })).filter(({ r }) => r.width >= 1 && r.height >= 1);
+  const pictures = await Promise.all(cardInfo.map(({ r, k }) => {
     return photoParticles(journey.recordPhotos[k], Math.round(r.width), Math.round(r.height), 3, fallback, r.x, r.y);
   }));
   const svg = stage.querySelector('[data-swarm-icon] svg');
