@@ -75,11 +75,24 @@ export function decayLayout(photo, height, rand = Math.random) {
 }
 
 // n particles spread over several groups of points in turn (one group per record card)
-export function ontoGroups(groups, n, size) {
+export function ontoGroups(groups, n, size, fallback) {
+  // Filter out empty groups
+  const usable = groups.filter(g => g.length > 0);
+  // If no usable groups, replicate fallback particles cycling through them
+  if (!usable.length) {
+    const l = layout(n, size);
+    for (let i = 0; i < n; i++) {
+      const idx = i % fallback.x.length;
+      l.x[i] = fallback.x[idx];
+      l.y[i] = fallback.y[idx];
+      l.c[i] = fallback.c[idx];
+    }
+    return l;
+  }
   const l = layout(n, size);
   for (let i = 0; i < n; i++) {
-    const g = groups[i % groups.length];
-    const q = g[Math.floor(i / groups.length) % g.length];
+    const g = usable[i % usable.length];
+    const q = g[Math.floor(i / usable.length) % g.length];
     l.x[i] = q.x; l.y[i] = q.y; l.c[i] = q.color;
   }
   return l;
@@ -135,7 +148,12 @@ export async function buildLayouts({ journey, photos, stage, budget, live }) {
   };
   const [main, s3, s4, s5] = await Promise.all(photos.map(url => photoParticles(url, width, height, step, fallback)));
   const files = [...stage.querySelectorAll('[data-swarm-card]')];
-  const pictures = await Promise.all(files.map((el, k) => {
+  // Filter out cards with zero or near-zero size to prevent IndexSizeError in canvas
+  const validCards = files.filter(el => {
+    const r = rel(el);
+    return r.width >= 1 && r.height >= 1;
+  });
+  const pictures = await Promise.all(validCards.map((el, k) => {
     const r = rel(el);
     return photoParticles(journey.recordPhotos[k], Math.round(r.width), Math.round(r.height), 3, fallback, r.x, r.y);
   }));
@@ -143,17 +161,22 @@ export async function buildLayouts({ journey, photos, stage, budget, live }) {
   const icon = svg ? await iconPoints(svg, box, 4) : [];
   if (!live()) return null;
   const n = main.length;
-  const L1 = fromPoints(main, step), L5 = fromPoints(s4, step), L7 = fromPoints(s5, step);
+  const L1 = fromPoints(main, step), L3 = fromPoints(s3, step), L5 = fromPoints(s4, step), L7 = fromPoints(s5, step);
+  // Handle missing answer placeholder: use right half of stage as fallback
+  const answerEl = stage.querySelector('[data-swarm-answer]');
+  const answerRect = answerEl ? rel(answerEl) : { x: width * 0.55, y: height * 0.2, width: width * 0.4, height: height * 0.4 };
   const layouts = [
     scatterLayout({ x: 0, y: -80, width, height: 80 }, n, step),
     L1,
     decayLayout(L1, height),
-    fromPoints(s3, step),
-    ontoGroups(pictures, n, 3),
+    L3,
+    ontoGroups(pictures, n, 3, L3),
     L5,
-    answerLayout(L5, rel(stage.querySelector('[data-swarm-answer]')), height, 2),
+    answerLayout(L5, answerRect, height, 2),
     L7,
     iconLayout(icon, L7, 3),
   ];
+  // Validate all layouts have the same particle count as n
+  if (layouts.some(l => l.x.length !== n)) return null;
   return { layouts, width, height, step };
 }

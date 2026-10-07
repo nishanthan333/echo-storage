@@ -97,8 +97,25 @@ describe('layouts', () => {
   });
   it('ontoGroups spreads particles across groups in turn', () => {
     const a = [{ x: 1, y: 1, color: 'a' }], b = [{ x: 2, y: 2, color: 'b' }], c = [{ x: 3, y: 3, color: 'c' }];
-    const l = ontoGroups([a, b, c], 6, 3);
+    const fallback = fromPoints([{ x: 0, y: 0, color: 'f' }], 3);
+    const l = ontoGroups([a, b, c], 6, 3, fallback);
     expect(l.c).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+  });
+  it('ontoGroups skips empty groups', () => {
+    const a = [{ x: 1, y: 1, color: 'a' }], c = [{ x: 3, y: 3, color: 'c' }];
+    const fallback = fromPoints([{ x: 0, y: 0, color: 'f' }], 3);
+    const l = ontoGroups([a, [], c], 4, 3, fallback);
+    expect(l.c).toEqual(['a', 'c', 'a', 'c']);
+  });
+  it('ontoGroups with no usable groups returns a copy of fallback', () => {
+    const fallback = fromPoints([{ x: 10, y: 20, color: 'fb' }], 5);
+    const l = ontoGroups([], 2, 3, fallback);
+    expect([...l.x]).toEqual([10, 10]);
+    expect([...l.y]).toEqual([20, 20]);
+    expect(l.c).toEqual(['fb', 'fb']);
+    expect(l.x).not.toBe(fallback.x);
+    expect(l.y).not.toBe(fallback.y);
+    expect(l.c).not.toBe(fallback.c);
   });
   it('answerLayout keeps particles inside the card, top of the photo first', () => {
     const photo = fromPoints([{ x: 0, y: 0, color: 'x' }, { x: 0, y: 90, color: 'y' }], 8);
