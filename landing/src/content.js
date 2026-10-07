@@ -3,7 +3,7 @@ import {
   Scales, TrayArrowDown, MagnifyingGlass, SignOut,
   PenNib, Cube, Factory, Megaphone, Certificate,
   Flask, Gavel, Tag, ChatCircleText, ImagesSquare, Scan,
-  TShirt, Leaf, Bank, Buildings, Bed, Scroll, Clock, Receipt, FileArrowUp, MapPin,
+  TShirt, Leaf, Bank, Buildings, Bed, Scroll, HardHat, Clock, Receipt, FileArrowUp, MapPin,
   ShieldCheck, LinkSimple, Lifebuoy, Translate,
 } from '@phosphor-icons/react';
 // Landing page media. Pexels licence (free, no attribution required) unless noted.
@@ -15,6 +15,7 @@ import clockTowerImg from '../images/colombo-clock-tower.jpg';
 import skylineImg from '../images/colombo-skyline.jpg';
 import galleImg from '../images/galle-fort.jpg';
 import peradeniyaImg from '../images/peradeniya.jpg';
+import architectureImg from '../images/architectural-drawing.jpg';
 import prototypeImg from '../images/team-prototype.jpg';
 import contractImg from '../images/team-contract.jpg';
 import magazinesImg from '../images/team-magazines.jpg';
@@ -116,6 +117,7 @@ export const industries = [
   { icon: Bank, name: 'Banking and finance', body: 'Tamper-proof records, full audit trails and deletion that stands up to regulators.', image: clockTowerImg, imageAlt: 'The clock tower in Colombo Fort, the city\'s historic financial district' },
   { icon: Buildings, name: 'Diversified groups', body: 'One archive across every subsidiary, with a separate view for each business.', image: skylineImg, imageAlt: 'Modern high-rise buildings on the Colombo skyline' },
   { icon: Bed, name: 'Hospitality and tourism', body: 'Hotel history, architecture and marketing photography, ready for every campaign.', image: galleImg, imageAlt: 'A cafe entrance on a colonial street inside Galle Fort' },
+  { icon: HardHat, name: 'Architecture and construction', body: 'Drawings, revisions, approvals and site photos, linked by project, so you can always show which version was signed off.', wide: true, image: architectureImg, imageAlt: 'An architect drawing a building plan by hand' },
   { icon: Scroll, name: 'Public sector and universities', body: "Records, manuscripts and research collections. Sri Lanka's first National Policy on Archives and Records Management, approved in 2025, encourages modern, standards-based record keeping. We respond to tenders and can share a capability statement on request.", wide: true, image: peradeniyaImg, imageAlt: 'A University of Peradeniya building on a grassy hill under a blue sky', link: { href: 'https://archives.gov.lk/home/nationalpolicy', label: 'Read the national policy' } },
 ];
 
