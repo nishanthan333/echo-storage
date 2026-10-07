@@ -56,7 +56,7 @@ export function shuffled(n) {
 }
 
 // Rasterise an on-page SVG icon and return points where it is filled, in stage coordinates
-async function iconPoints(svg, box, step) {
+export async function iconPoints(svg, box, step) {
   const r = svg.getBoundingClientRect();
   const w = Math.round(r.width), h = Math.round(r.height);
   const clone = svg.cloneNode(true);

@@ -119,6 +119,9 @@ export const JOURNEYS = [
 
 export const OTHER = { id: 'other', label: 'Other' };
 
+// Example version counts for the three records on the "Kept safe" scene (phone and desktop)
+export const RECORD_VERSIONS = [4, 2, 7];
+
 // The landing page's industries with the visitor's own industry first and featured
 export function tailorIndustries(list, label) {
   const i = list.findIndex(x => x.name === label);

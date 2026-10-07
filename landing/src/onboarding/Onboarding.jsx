@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, MagnifyingGlass, CheckCircle } from '@phosphor-icons/react';
-import { JOURNEYS, OTHER } from './journeys.js';
+import { JOURNEYS, OTHER, RECORD_VERSIONS } from './journeys.js';
 import { SCENES, loadState, persist, fromSaved, pick, next, back, skip, sceneFromHash } from './state.js';
 import { PixelSwarm, motionOK } from './PixelSwarm.js';
 import { playScene, scenePhoto } from './motions.js';
 import './onboarding.css';
 
 const MOTION = motionOK(window);
-// Example version counts for the three records on the "Kept safe" scene
-const RECORD_VERSIONS = [4, 2, 7];
 // The current URL without the ?onboarding= switch (and without the hash), so a reload doesn't restart onboarding
 const here = () => {
   const q = new URLSearchParams(location.search);
