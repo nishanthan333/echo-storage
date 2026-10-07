@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, MagnifyingGlass, FileText, CheckCircle } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, MagnifyingGlass, CheckCircle } from '@phosphor-icons/react';
 import { JOURNEYS, OTHER } from './journeys.js';
 import { SCENES, loadState, persist, fromSaved, pick, next, back, skip, sceneFromHash } from './state.js';
 import { PixelSwarm, motionOK } from './PixelSwarm.js';
-import { playScene } from './motions.js';
+import { playScene, scenePhoto } from './motions.js';
 import './onboarding.css';
 
 const MOTION = motionOK(window);
@@ -144,7 +144,6 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
   const swipe = useRef(null);
   const [settled, setSettled] = useState(!MOTION);
   const [note, setNote] = useState(resumed);
-  const [photoOk, setPhotoOk] = useState(true);
   const [replay, setReplay] = useState(0);
   const lastScene = useRef(null);
 
@@ -173,6 +172,13 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
     addEventListener('resize', onResize);
     return () => { removeEventListener('resize', onResize); swarm.current.snap(); };
   }, []);
+
+  // Load the next scene's photos ahead of time, so its morph has its target ready
+  useEffect(() => {
+    const next = scene + 1 < SCENES ? [scenePhoto(j, scene + 1)] : [];
+    if (scene + 1 === 2) next.push(...j.recordPhotos);
+    for (const url of next) new Image().src = url;
+  }, [scene]);
 
   // Each scene: focus its heading, then play its swarm. Moving on snaps the swarm to its end state.
   useEffect(() => {
@@ -220,7 +226,11 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
       data-scene={scene} data-settled={settled} data-motion={MOTION}
       onPointerDown={onPointerDown} onPointerUp={onPointerUp} onClick={onClick}
     >
-      {photoOk && <img className="ob-photo" src={j.photo} alt={j.photoAlt} onError={() => setPhotoOk(false)} />}
+      {/* Scenes 1–2 show the main photo, scenes 3–5 their own backdrop; a photo that fails to load just hides */}
+      <img
+        key={scenePhoto(j, scene)} className="ob-photo" src={scenePhoto(j, scene)} alt={scene < 2 ? j.photoAlt : ''}
+        onError={e => { e.currentTarget.hidden = true; }}
+      />
       {MOTION && <canvas className="ob-canvas" ref={canvas} aria-hidden="true" />}
       <div className="ob-top">
         <div className="ob-progress" role="progressbar" aria-valuemin={1} aria-valuemax={SCENES} aria-valuenow={scene + 1} aria-valuetext={`Step ${scene + 1} of ${SCENES}`}>
@@ -270,7 +280,9 @@ function Scene({ n, journey: j, heading, onFinish }) {
           {j.records.map((name, i) => (
             <li key={name} className="ob-record">
               {/* The "file" the pixels pour into */}
-              <div className="ob-record-file" data-swarm-card><FileText size={28} aria-hidden="true" /></div>
+              <div className="ob-record-file" data-swarm-card>
+                <img src={j.recordPhotos[i]} alt="" onError={e => { e.currentTarget.hidden = true; }} />
+              </div>
               <div className="ob-record-body">
                 <p className="ob-record-name">{name}</p>
                 <p><CheckCircle size={16} weight="fill" aria-hidden="true" />Checked today · {RECORD_VERSIONS[i]} versions</p>

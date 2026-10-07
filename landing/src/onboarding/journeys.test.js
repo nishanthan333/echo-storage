@@ -30,6 +30,11 @@ describe('JOURNEYS data', () => {
     expect(company && question && answer && source.title && source.meta && source.cited).toBeTruthy();
     expect(j.accent).toMatch(/^#[0-9a-f]{6}$/i);
   });
+  it.each(JOURNEYS.map(j => [j.id, j]))('%s has a photo for every scene and record card', (_, j) => {
+    expect(j.scenePhotos).toHaveLength(3);
+    expect(j.recordPhotos).toHaveLength(j.records.length);
+    for (const url of [j.photo, j.thumb, ...j.scenePhotos, ...j.recordPhotos]) expect(url).toMatch(/\.webp/);
+  });
   it('never claims a number of years for tea', () => {
     const tea = JOURNEYS.find(j => j.id === 'tea');
     expect(tea.hero).not.toMatch(/\d+\s+years/);

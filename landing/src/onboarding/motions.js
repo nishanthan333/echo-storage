@@ -20,7 +20,8 @@ function drawCover(ctx, img, width, height) {
 
 // Draw `url` like object-fit: cover into a width x height canvas and sample it into particles.
 // If the photo fails to load, sample a gradient in the domain's colours, so the swarm still has something to show.
-export async function photoParticles(url, width, height, step, colours) {
+// dx, dy shift the particles, for sampling a picture into a box on the stage.
+export async function photoParticles(url, width, height, step, colours, dx = 0, dy = 0) {
   const c = document.createElement('canvas');
   c.width = width;
   c.height = height;
@@ -36,7 +37,22 @@ export async function photoParticles(url, width, height, step, colours) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, width, height);
   }
-  return sampleImage(ctx.getImageData(0, 0, width, height), step);
+  const ps = sampleImage(ctx.getImageData(0, 0, width, height), step);
+  for (const p of ps) { p.x += dx; p.y += dy; }
+  return ps;
+}
+
+// The photo a scene shows: the main photo for scenes 1–2, then each scene's own backdrop
+export const scenePhoto = (journey, n) => (n < 2 ? journey.photo : journey.scenePhotos[n - 2]);
+
+// 0..n-1 in random order, so a morph sends every pixel somewhere new
+export function shuffled(n) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 // Rasterise an on-page SVG icon and return points where it is filled, in stage coordinates
@@ -72,15 +88,26 @@ export async function playScene(n, { swarm, journey, stage, from, live }) {
     return { x: r.left - box.left, y: r.top - box.top, width: r.width, height: r.height };
   };
 
-  // Every scene starts from the photo, so a visitor who resumes on a later scene still gets a full swarm
-  if (swarm.photo !== journey.photo) {
+  // Every scene starts from its photo: scenes 1–2 use the main photo, scenes 3–5 their own backdrop. Moving on to a
+  // new photo, the pixels fly across and rebuild it; a visitor who resumes on a later scene gets it straight away.
+  const src = scenePhoto(journey, n);
+  if (swarm.photo !== src) {
     const step = stepFor(box.width, box.height, particleBudget(navigator));
-    const ps = await photoParticles(journey.photo, Math.round(box.width), Math.round(box.height), step, ['#eef3fb', journey.accent]);
+    const ps = await photoParticles(src, Math.round(box.width), Math.round(box.height), step, ['#eef3fb', journey.accent]);
     if (!live()) return;
-    for (const p of ps) { p.hx = p.x; p.hy = p.y; p.hc = p.color; }
-    swarm.photo = journey.photo;
+    const morph = swarm.photo && swarm.particles.length === ps.length && step === swarm.step;
+    swarm.photo = src;
     swarm.step = step;
-    swarm.set(ps, step);
+    if (morph) {
+      const order = shuffled(ps.length);
+      await swarm.animateTo((p, i) => ps[order[i]], {
+        duration: 900, size: step, ease: easeInOut, delay: () => Math.random() * 300,
+      });
+      if (!live()) return;
+    } else {
+      swarm.set(ps, step);
+    }
+    for (const p of swarm.particles) { p.hx = p.x; p.hy = p.y; p.hc = p.color; }
   }
   const home = p => ({ x: p.hx, y: p.hy, color: p.hc });
 
@@ -138,12 +165,18 @@ export async function playScene(n, { swarm, journey, stage, from, live }) {
   }
 
   if (n === 2) {
-    // Kept safe: the pixels regroup into the 12 record cards
-    const rects = [...stage.querySelectorAll('[data-swarm-card]')].map(rel);
-    if (!rects.length) return;
-    return swarm.animateTo((p, i) => ({ ...pointIn(rects, i), color: p.hc }), {
-      duration: 1200, size: 3, ease: easeInOut, delay: () => Math.random() * 400,
-    });
+    // Kept safe: the pixels file themselves into the record cards, rebuilding each card's own picture
+    const files = [...stage.querySelectorAll('[data-swarm-card]')];
+    if (!files.length) return;
+    const pictures = await Promise.all(files.map((el, k) => {
+      const r = rel(el);
+      return photoParticles(journey.recordPhotos[k], Math.round(r.width), Math.round(r.height), 3, ['#eef3fb', journey.accent], r.x, r.y);
+    }));
+    if (!live()) return;
+    return swarm.animateTo((p, i) => {
+      const pic = pictures[i % pictures.length];
+      return pic[Math.floor(i / pictures.length) % pic.length];
+    }, { duration: 1200, size: 3, ease: easeInOut, delay: () => Math.random() * 400 });
   }
 
   if (n === 3) {

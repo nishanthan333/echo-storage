@@ -76,10 +76,12 @@
   border: 1px solid rgb(255 255 255 / .9); background: rgb(255 255 255 / .2); box-shadow: 0 6px 16px rgb(37 99 235 / .12);
 }
 .ob-record-file {
-  flex: 0 0 26%; display: grid; place-items: center; border-radius: 10px;
-  border: 1px solid rgb(255 255 255 / .7); background: rgb(255 255 255 / .25); color: var(--muted);
+  position: relative; flex: 0 0 26%; overflow: hidden; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / .7); background: rgb(255 255 255 / .25);
 }
-[data-motion="true"] .ob-record-file svg { display: none; }
+/* The record's picture: with motion it fades in once the pixels have rebuilt it */
+.ob-record-file img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s; }
+[data-motion="true"][data-settled="false"] .ob-record-file img { opacity: 0; }
 .ob-record-body {
   flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 12px;
   border-radius: 10px; background: rgb(255 255 255 / .92); font-size: .8125rem; color: var(--muted); transition: opacity .4s;

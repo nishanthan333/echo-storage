@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DECAY, decayAt } from './motions.js';
+import { DECAY, decayAt, scenePhoto, shuffled } from './motions.js';
 
 describe('decayAt', () => {
   it('is null before a pixel starts to decay', () => {
@@ -19,5 +19,18 @@ describe('decayAt', () => {
   });
   it('lets the last pixels to start finish within the scene', () => {
     expect(DECAY.total).toBeGreaterThanOrEqual(DECAY.spread + DECAY.jitter + DECAY.grey + DECAY.fall);
+  });
+});
+
+describe('scenePhoto', () => {
+  const j = { photo: 'main', scenePhotos: ['s3', 's4', 's5'] };
+  it('uses the main photo for scenes 1 and 2, then each scene its own backdrop', () => {
+    expect([0, 1, 2, 3, 4].map(n => scenePhoto(j, n))).toEqual(['main', 'main', 's3', 's4', 's5']);
+  });
+});
+
+describe('shuffled', () => {
+  it('returns every index exactly once', () => {
+    expect(shuffled(50).sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i));
   });
 });
