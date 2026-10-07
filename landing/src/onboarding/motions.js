@@ -95,19 +95,19 @@ export async function playScene(n, { swarm, journey, stage, from, live }) {
   }
 
   if (n === 1) {
-    // What goes wrong: decay spreads out from three spots. The photo stays sharp; each pixel the decay reaches
-    // turns grey, then crumbles off the bottom of the screen, leaving a dark gap behind.
+    // What goes wrong: decay starts at four spots, one in each quarter of the screen from top to bottom, and spreads
+    // until the whole photo has turned grey. About a third of the pixels then crumble off the bottom, leaving dark gaps.
     const { ctx } = swarm;
     const s = swarm.step, W = box.width, H = box.height;
     const photo = stage.querySelector('.ob-photo');
     const sharp = photo?.complete && photo.naturalWidth > 0;
-    const seeds = Array.from({ length: 3 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.7 }));
-    const reach = W * 0.26;
+    const seeds = Array.from({ length: 4 }, (_, i) => ({ x: Math.random() * W, y: (i + Math.random()) * H / 4 }));
+    const dist = p => Math.min(...seeds.map(c => Math.hypot(p.hx - c.x, p.hy - c.y)));
+    const far = Math.max(1, ...swarm.particles.map(dist));
     for (const p of swarm.particles) {
-      const d = Math.min(...seeds.map(c => Math.hypot(p.hx - c.x, p.hy - c.y)));
-      p.start = d < reach ? (d / reach) * DECAY.spread + Math.random() * DECAY.jitter : Infinity;
+      p.start = (dist(p) / far) * DECAY.spread + Math.random() * DECAY.jitter;
       p.drift = (Math.random() - 0.5) * 40;
-      p.stays = Math.random() < 0.3; // left behind as grey specks, so the damage looks ragged rather than punched out
+      p.stays = Math.random() < 0.7; // stays put as a grey pixel, so the damage looks ragged rather than wiped out
       p.rgb ??= p.hc.match(/\d+/g).map(Number);
     }
     return swarm.play(t => {
