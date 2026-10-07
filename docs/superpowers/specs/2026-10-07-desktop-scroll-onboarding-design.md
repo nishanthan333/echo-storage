@@ -99,7 +99,7 @@ Nine particle layouts are chained into eight segments:
 Rules:
 
 - Each particle's position is interpolated between the two layouts of its segment with a smooth ease; its colour switches halfway. The draw is a pure function of `p`, so fast scrolling, jumps and scrolling back up all land on the right frame.
-- When `p` rests within 3% of a photo layout (L1, L3, L5, L7), the sharp photo fades in over the pixels.
+- The sharp photo fades in only when the scroll rests on L1 (the main photo, in scene 1's hold); L3/L5/L7 are passed mid-scene in about 20px of scroll, so they stay as pixels (amended during implementation).
 - Card, answer and icon positions are measured from DOM placeholders on the right half of the stage, so they never sit under the text card.
 
 ### Layout at 1440×900

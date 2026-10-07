@@ -41,7 +41,7 @@ export default function App() {
   const { govern, acquire, discover, exit } = pillars;
   // Phone visitors who finished the onboarding see the page tailored to their industry (null for Other and desktop)
   const [journey, setJourney] = useState(() => JOURNEYS.find(j => j.id === savedDomain(safeStorage())) ?? null);
-  const [desktopOnboarding] = useState(() => gateDesktop({ search: location.search, hash: location.hash, phone: isPhone(), storage: safeStorage() }) === 'onboarding');
+  const [desktopOnboarding] = useState(() => !isPhone() && gateDesktop({ search: location.search, hash: location.hash, phone: isPhone(), storage: safeStorage() }) === 'onboarding');
   function changeIndustry() {
     const s = safeStorage();
     if (s) clearState(s);

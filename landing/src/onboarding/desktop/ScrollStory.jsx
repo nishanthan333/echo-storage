@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SceneCard, Search, Records, Answer, IconMark } from './Scenes.jsx';
-import { buildLayouts, drawAt, sceneAt, restingLayout, typedChars, desktopBudget } from './scrollSwarm.js';
+import { buildLayouts, drawAt, sceneAt, restingLayout, shownScene, typedChars, desktopBudget } from './scrollSwarm.js';
 import { WIDE_PHOTOS } from './widePhotos.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -27,7 +27,7 @@ export default function ScrollStory({ journey: j, onEnd, scrollFrom, smooth }) {
     function paint() {
       frame = 0;
       const rest = restingLayout(p);
-      root.current.dataset.scene = sceneAt(p);
+      root.current.dataset.scene = shownScene(p);
       root.current.dataset.rest = rest ?? '';
       // The sharp photo fades in only where the pixels rest on the main photo. The mid-story photos (layouts 3, 5, 7)
       // are passed in about 20px of scroll, so showing them would only flicker.
@@ -43,14 +43,17 @@ export default function ScrollStory({ journey: j, onEnd, scrollFrom, smooth }) {
     async function build() {
       const gen = ++buildId;
       const r = stage.current.getBoundingClientRect();
-      const next = await buildLayouts({ journey: j, photos, stage: stage.current, budget: desktopBudget(navigator), live: () => live });
+      size = `${Math.round(r.width)}x${Math.round(r.height)}`;
+      let next = null;
+      try {
+        next = await buildLayouts({ journey: j, photos, stage: stage.current, budget: desktopBudget(navigator), live: () => live });
+      } catch { /* keep the previous layouts */ }
       if (!next || !live || gen !== buildId) return;
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.current.width = Math.round(r.width * dpr);
       canvas.current.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       built = next;
-      size = `${r.width}x${r.height}`;
       schedule();
     }
     build();
@@ -74,11 +77,15 @@ export default function ScrollStory({ journey: j, onEnd, scrollFrom, smooth }) {
         scrolled = true;
         // One frame later: ScrollTrigger restores the old scroll position at the end of its refresh
         frame3 = requestAnimationFrame(() => {
-          if (live && Math.abs(scrollY - scrollFrom) < 40) scrollTo({ top: trigger.start, behavior: smooth ? 'smooth' : 'auto' });
+          if (live && Math.abs(scrollY - scrollFrom) < 40) {
+            // Focus leaves the tile, so Space scrolls the page instead of re-picking
+            root.current.closest('[data-story]')?.focus({ preventScroll: true });
+            scrollTo({ top: trigger.start, behavior: smooth ? 'smooth' : 'auto' });
+          }
         });
       }
       const r = stage.current.getBoundingClientRect();
-      if (`${r.width}x${r.height}` !== size) build();
+      if (`${Math.round(r.width)}x${Math.round(r.height)}` !== size) build();
     };
     ScrollTrigger.addEventListener('refresh', onRefresh);
     if (!scrolled) frame2 = requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -105,16 +112,16 @@ export default function ScrollStory({ journey: j, onEnd, scrollFrom, smooth }) {
           <img className="dob-photo" ref={photo} alt="" data-on="false" />
           <div className="dob-progress" aria-hidden="true"><i ref={bar} /></div>
           <a className="dob-skip dob-stage-skip" href="#main" onClick={onEnd}>Skip to site</a>
-          <div className="dob-right">
-            <Records journey={j} />
-            <Answer journey={j} />
-            <IconMark journey={j} />
-          </div>
           {[0, 1, 2, 3, 4].map(k => (
             <SceneCard key={k} journey={j} k={k} id={`dob-k${k}`}>
               {k === 3 && <Search question={j.ask.question} typedRef={typed} />}
             </SceneCard>
           ))}
+          <div className="dob-right">
+            <Records journey={j} />
+            <Answer journey={j} />
+            <IconMark journey={j} />
+          </div>
         </div>
       </section>
     </div>

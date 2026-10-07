@@ -78,12 +78,12 @@ export function StaticStory({ journey: j }) {
       {[0, 1, 2, 3, 4].map(k => (
         <div key={k} className="dob-static-scene" data-k={k}>
           <img className="dob-static-photo" src={widePhoto(j.id, k)} alt={k === 0 ? j.photoAlt : ''} />
+          <SceneCard journey={j} k={k} id={`dob-static-${k}`}>{k === 3 && <Search question={j.ask.question} />}</SceneCard>
           <div className="dob-right">
             {k === 2 && <Records journey={j} />}
             {k === 3 && <Answer journey={j} />}
             {k === 4 && <IconMark journey={j} />}
           </div>
-          <SceneCard journey={j} k={k} id={`dob-static-${k}`}>{k === 3 && <Search question={j.ask.question} />}</SceneCard>
         </div>
       ))}
     </div>

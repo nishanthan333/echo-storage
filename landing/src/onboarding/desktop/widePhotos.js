@@ -10,7 +10,7 @@ export const WIDE_PHOTOS = {
   bank: ['colombo-clock-tower', 'colombo-skyline', 'team-contract', 'archive-drawers'].map(jpg),
   hotel: ['galle-fort', 'galle-ramparts', 'team-magazines', 'galle-lighthouse'].map(jpg),
   arch: ['architectural-drawing', 'team-blueprint', 'construction-site', 'colombo-skyline'].map(jpg),
-  public: ['palm-leaf-manuscripts', 'peradeniya', 'old-books', 'conservator-gloves'].map(jpg),
+  public: ['palm-leaf-manuscripts', 'peradeniya', 'old-books-wide', 'conservator-gloves'].map(jpg),
 };
 
 // The photo behind scene n (0–4)

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Logo from '../../Logo.jsx';
 import { JOURNEYS, OTHER } from '../journeys.js';
 import { persist, pendingDomain } from '../state.js';
@@ -18,6 +18,12 @@ export default function DesktopOnboarding({ storage, onPick }) {
   const [pending] = useState(() => pendingDomain(storage));
   const story = useRef(null);
   const pickY = useRef(0);
+  // A reload mid-story would restore a scroll position deep in the page; start at the picker instead
+  useEffect(() => {
+    history.scrollRestoration = 'manual';
+    scrollTo(0, 0);
+    return () => { history.scrollRestoration = 'auto'; };
+  }, []);
   const save = view => { try { persist(storage, view); } catch {} };
 
   function choose(d) {
@@ -25,7 +31,8 @@ export default function DesktopOnboarding({ storage, onPick }) {
       save({ screen: 'site', domain: null });
       onPick(null);
       setJourney(null);
-      scrollToEl(document.getElementById('top'));
+      // After React has unmounted the story, or the scroll would overshoot
+      requestAnimationFrame(() => scrollToEl(document.getElementById('top')));
       return;
     }
     save({ screen: 'scene', domain: d.id, scene: 0 });
@@ -34,8 +41,8 @@ export default function DesktopOnboarding({ storage, onPick }) {
     // A new scroll story scrolls itself in once its pin is measured (a pin refresh would cancel a smooth scroll);
     // otherwise (static story, or the same industry again) scroll now
     pickY.current = window.scrollY;
-    if (!MOTION) requestAnimationFrame(() => scrollToEl(story.current));
-    else if (d.id === journey?.id) window.scrollTo({ top: story.current.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+    if (!MOTION) requestAnimationFrame(() => { story.current.focus({ preventScroll: true }); scrollToEl(story.current); });
+    else if (d.id === journey?.id) { story.current.focus({ preventScroll: true }); window.scrollTo({ top: story.current.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' }); }
   }
   // Finishing the story, or skipping, marks the onboarding done (keeping the industry if one was picked)
   const finish = () => save({ screen: 'site', domain: journey?.id ?? pending });
@@ -65,7 +72,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
         </fieldset>
         <p className="dob-hint">{journey ? 'Scroll ↓' : 'Pick your world, then scroll ↓'}</p>
       </section>
-      <div ref={story}>
+      <div ref={story} data-story tabIndex={-1}>
         {journey && (MOTION
           ? <Suspense fallback={<div style={{ minHeight: '100vh' }} />}><ScrollStory key={journey.id} journey={journey} onEnd={finish} scrollFrom={pickY.current} smooth /></Suspense>
           : <StaticStory key={journey.id} journey={journey} />)}

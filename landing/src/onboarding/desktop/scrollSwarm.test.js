@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  HOLD, segmentAt, sceneAt, restingLayout, typedChars, desktopBudget,
+  HOLD, segmentAt, sceneAt, restingLayout, shownScene, typedChars, desktopBudget,
   fromPoints, scatterLayout, decayLayout, ontoGroups, answerLayout, iconLayout, drawAt,
 } from './scrollSwarm.js';
 
@@ -148,5 +148,12 @@ describe('drawAt', () => {
     const layouts = Array.from({ length: 9 }, () => fromPoints(pts(5), 4));
     drawAt(ctx, layouts, 2.3, 100, 100);
     expect(rects).toBe(5);
+  });
+});
+
+describe('shownScene', () => {
+  it('follows the scene whose layout the pixels rest on', () => {
+    const want = [[0.9, 0], [1.0, 0], [2.0, 1], [2.9, 2], [3.0, 2], [3.005, 2], [3.02, 3], [3.5, 3], [4.0, 3], [4.02, 4], [5, 4]];
+    want.forEach(([p, s]) => expect([p, shownScene(p)]).toEqual([p, s]));
   });
 });

@@ -6,10 +6,6 @@ import { photoParticles, iconPoints } from '../motions.js';
 // 0 scattered · 1 main photo · 2 decayed · 3 scene-3 photo · 4 record cards · 5 scene-4 photo · 6 answer card ·
 // 7 scene-5 photo · 8 icon. Scenes 1–2 move along one segment each; scenes 3–5 along two (morph, then gather).
 export const HOLD = 0.25; // the last quarter of each scene's scroll holds still, so its text can be read
-export const PHOTO_LAYOUTS = [1, 3, 5, 7];
-export const CARDS = 4;
-export const ANSWER = 6;
-export const ICON = 8;
 
 const clamp = p => Math.min(5, Math.max(0, p));
 
@@ -32,6 +28,10 @@ export function restingLayout(p) {
   if (t <= 0.03) return seg;
   return null;
 }
+
+// The scene whose layout the pixels are resting on; lags sceneAt by the rest window at scene starts
+const OWNER = { 1: 0, 2: 1, 4: 2, 6: 3, 8: 4 };
+export const shownScene = p => OWNER[restingLayout(p)] ?? sceneAt(p);
 
 // How much of the "Ask it" question has typed out: it types over the first 40% of scene 4's scroll
 export function typedChars(p, len) {
