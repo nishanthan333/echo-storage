@@ -71,6 +71,8 @@
 }
 .ob-record span { position: absolute; inset: auto 6px 6px; padding: 3px 6px; border-radius: 6px; background: rgb(255 255 255 / .92); font: 500 .75rem/1.25 var(--sans); }
 [data-settled="false"] .ob-record { opacity: 0; }
+/* Frosting would blur the swarm pixels filling the cards, so skip it while the canvas is on */
+[data-motion="true"] .ob-record, [data-motion="true"] .ob-answer { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* Scene 4: ask */
 .ob-ask { justify-content: flex-start; }
