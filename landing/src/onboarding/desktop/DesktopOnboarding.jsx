@@ -21,6 +21,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
     if (d.id === OTHER.id) {
       save({ screen: 'site', domain: null });
       onPick(null);
+      setJourney(null);
       scrollToEl(document.getElementById('top'));
       return;
     }
@@ -30,7 +31,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
     requestAnimationFrame(() => scrollToEl(story.current));
   }
   // Finishing the story, or skipping, marks the onboarding done (keeping the industry if one was picked)
-  const finish = () => save({ screen: 'site', domain: journey?.id ?? null });
+  const finish = () => save({ screen: 'site', domain: journey?.id ?? pending });
 
   return (
     <div className="dob">

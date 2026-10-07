@@ -2,7 +2,7 @@
 .dob { position: relative; color: var(--text); }
 
 /* Picker */
-.dob-picker { min-height: 100vh; display: flex; flex-direction: column; padding: 24px 48px 32px; }
+.dob-picker { height: 100vh; min-height: 640px; display: flex; flex-direction: column; padding: 24px 48px 32px; }
 .dob-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4vh; }
 .dob-skip {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
@@ -11,7 +11,7 @@
 }
 .dob-picker h2 { font-size: clamp(2.25rem, 4vw, 3.5rem); letter-spacing: -0.035em; margin: 6px 0 24px; }
 .dob-tiles {
-  flex: 1; min-height: 340px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(160px, 1fr)); gap: 14px;
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px;
   margin: 0; padding: 0; border: 0;
 }
 .dob-tile {
