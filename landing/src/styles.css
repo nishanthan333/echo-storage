@@ -102,6 +102,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .hero-pause:hover { background: rgb(15 23 42 / .75); }
 .hero h1 { font-size: clamp(2.5rem, 4.8vw, 4rem); letter-spacing: -0.035em; }
 .hero h1 span { color: var(--accent); }
+/* Tailored hero after the mobile onboarding: "Not tea? Change" and the industry photo in place of the video */
+.domain-chip {
+  display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 16px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--glass-border); background: var(--glass); box-shadow: var(--glass-shadow);
+  font: 500 .875rem var(--sans); color: var(--text);
+}
+.hero-media img { display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: cover; }
 .hero .lede { font-size: 1.1875rem; max-width: 42ch; margin-top: 22px; }
 .pill-form { margin-top: 34px; display: flex; gap: 6px; padding: 6px; border-radius: 999px; max-width: 470px; }
 .pill-form input[type=email] { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 16px; }

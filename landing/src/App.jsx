@@ -24,9 +24,18 @@ import dockerLogo from '../images/logos/docker.svg';
 import terraformLogo from '../images/logos/terraform.svg';
 import opentofuLogo from '../images/logos/opentofu.svg';
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
+import { JOURNEYS, tailorIndustries } from './onboarding/journeys.js';
+import { savedDomain, clearState, safeStorage } from './onboarding/state.js';
 
 export default function App() {
   const { govern, acquire, discover, exit } = pillars;
+  // Phone visitors who finished the onboarding see the page tailored to their industry (null for Other and desktop)
+  const [journey] = useState(() => JOURNEYS.find(j => j.id === savedDomain(safeStorage())) ?? null);
+  function changeIndustry() {
+    const s = safeStorage();
+    if (s) clearState(s);
+    location.reload();
+  }
   // Lets any CTA preselect the request type (and the hero prefill the email) in the request form
   const [intent, setIntent] = useState({ type: 'demo', email: '', n: 0 });
   const request = (type, email = '') => setIntent(i => ({ type, email, n: i.n + 1 }));
@@ -75,7 +84,8 @@ export default function App() {
         <section className="hero" id="top">
           <div className="wrap">
             <div>
-              <h1>Your company's history, kept safe and <span>put to work.</span></h1>
+              {journey && <button type="button" className="domain-chip" onClick={changeIndustry}>Not {journey.short}? Change</button>}
+              <h1>{journey ? journey.hero : <>Your company's history, kept safe and <span>put to work.</span></>}</h1>
               <p className="lede">Echo Spaces keeps your designs, records and brand heritage authentic for decades, and helps every team find and use them. It runs in your own cloud, under your own name.</p>
               <form className="pill-form glass" onSubmit={onHeroSubmit}>
                 <label className="sr" htmlFor="hero-email">Work email</label>
@@ -84,7 +94,9 @@ export default function App() {
               </form>
               <p className="hero-note">Free demo for up to {DEMO_LIMITS.users} users and {DEMO_LIMITS.items} items.</p>
             </div>
-            <LoopVideo src={heroVideo} poster={heroPoster} />
+            {journey
+              ? <div className="hero-media"><img src={journey.photo} alt={journey.photoAlt} width="640" height="1000" decoding="async" fetchPriority="high" /></div>
+              : <LoopVideo src={heroVideo} poster={heroPoster} />}
           </div>
         </section>
 
@@ -124,7 +136,7 @@ export default function App() {
             <h2>Built for the collections Sri Lankan companies already hold.</h2>
             <p className="lede">Every industry keeps something different worth protecting, from design libraries to tea packaging and bank records.</p>
             <div className="industries" tabIndex={0} role="region" aria-label="Industries">
-              {industries.map(i => (
+              {tailorIndustries(industries, journey?.label).map(i => (
                 <article key={i.name} className={`industry glass${i.featured ? ' featured' : ''}${i.wide ? ' wide' : ''}`}>
                   {i.image && <img className="industry-img" src={i.image} alt={i.imageAlt} width="900" height="600" loading="lazy" decoding="async" />}
                   <div className="industry-body">
