@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   KEY, SCENES, loadState, persist, clearState, pick, next, back, skip, fromSaved,
-  sceneFromHash, safeStorage, isPhone, gate, savedDomain,
+  sceneFromHash, safeStorage, isPhone, gate, savedDomain, TEST_KEY,
 } from './state.js';
 
 // A localStorage stand-in backed by a plain object
@@ -189,5 +189,33 @@ describe('savedDomain', () => {
     const s = saved({ v: 1, domain: 'retail', scene: 0, status: 'done' });
     expect(savedDomain(s)).toBe(null);
     expect(KEY in s.data).toBe(false);
+  });
+});
+
+describe('gate test mode (?onboarding=always)', () => {
+  const done = () => saved({ v: 1, domain: 'tea', scene: 0, status: 'done' });
+
+  it('turns on and restarts onboarding', () => {
+    const s = done();
+    expect(gate({ search: '?onboarding=always', phone: true, storage: s })).toBe('onboarding');
+    expect(TEST_KEY in s.data).toBe(true);
+  });
+  it('keeps restarting onboarding on every later plain load', () => {
+    const s = done();
+    gate({ search: '?onboarding=always', phone: true, storage: s });
+    persist(s, { screen: 'site', domain: 'tea' });
+    expect(gate({ search: '', phone: true, storage: s })).toBe('onboarding');
+    expect(KEY in s.data).toBe(false);
+  });
+  it('?onboarding=normal turns it off', () => {
+    const s = done();
+    gate({ search: '?onboarding=always', phone: true, storage: s });
+    gate({ search: '?onboarding=normal', phone: true, storage: s });
+    persist(s, { screen: 'site', domain: 'tea' });
+    expect(gate({ search: '', phone: true, storage: s })).toBe('site');
+    expect(TEST_KEY in s.data).toBe(false);
+  });
+  it('still never shows onboarding on desktop', () => {
+    expect(gate({ search: '?onboarding=always', phone: false, storage: done() })).toBe('site');
   });
 });

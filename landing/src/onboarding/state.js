@@ -1,6 +1,7 @@
 // Saved progress for the first-visit phone onboarding, shared by the gate (main.jsx), the journey and the tailored landing page.
 // Functions take `storage` as an argument: localStorage in the browser, a plain object in tests.
 export const KEY = 'echo.onboarding';
+export const TEST_KEY = 'echo.onboarding.test';
 export const VERSION = 1;
 export const SCENES = 5;
 export const DOMAIN_IDS = ['apparel', 'tea', 'bank', 'hotel', 'arch', 'public'];
@@ -64,13 +65,17 @@ export function safeStorage(win = globalThis) {
 export const isPhone = (win = globalThis) => Boolean(win.matchMedia?.('(max-width: 767px) and (pointer: coarse)').matches);
 
 // 'onboarding' or 'site'. Never throws: without working storage the visitor always gets the site.
-// ?onboarding=off skips it and ?onboarding=reset clears progress first (for QA).
+// ?onboarding=off skips it, ?onboarding=reset clears progress first, ?onboarding=always / normal toggle test mode (for QA).
 export function gate({ search, hash = '', phone, storage }) {
   if (!storage) return 'site';
   try {
     const flag = new URLSearchParams(search).get('onboarding');
     if (flag === 'off') return 'site';
-    if (flag === 'reset') clearState(storage);
+    // Test mode for checking on a phone: ?onboarding=always restarts onboarding on every load in this browser
+    // until ?onboarding=normal. Only the tester's own browser stores it.
+    if (flag === 'always') storage.setItem(TEST_KEY, '1');
+    if (flag === 'normal') storage.removeItem(TEST_KEY);
+    if (flag === 'reset' || storage.getItem(TEST_KEY)) clearState(storage);
     if (!phone) return 'site';
     // Deep links from the site's own pages (?request=…#request) go straight to the page; nothing is saved, so the next plain visit still gets onboarding
     if (new URLSearchParams(search).has('request') || (hash && sceneFromHash(hash) < 0)) return 'site';
