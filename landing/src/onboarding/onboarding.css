@@ -3,9 +3,12 @@
 .ob h1, .ob h2 { outline: none; }
 
 /* Picker */
-.ob-picker { overflow-y: auto; padding: 56px 16px 24px; }
+.ob-picker { overflow-y: auto; padding: 56px 16px 24px; display: flex; flex-direction: column; }
 .ob-picker h1 { font-size: 2rem; margin-bottom: 20px; }
-.ob-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0; }
+.ob-tiles {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(112px, 1fr)) auto; gap: 10px;
+  flex: 1 0 auto; margin: 0; padding: 0; border: 0;
+}
 .ob-tile {
   position: relative; min-height: 112px; padding: 0; border-radius: 18px; cursor: pointer; text-align: left;
   border: 1px solid var(--glass-border); background: var(--glass) center / cover; box-shadow: var(--glass-shadow);
