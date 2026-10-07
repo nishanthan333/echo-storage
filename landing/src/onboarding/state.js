@@ -33,10 +33,6 @@ export const next = v => (v.scene + 1 < SCENES ? { ...v, scene: v.scene + 1 } : 
 export const back = v => (v.scene > 0 ? { ...v, scene: v.scene - 1 } : { screen: 'picker' });
 export const skip = v => ({ screen: 'site', domain: v.domain });
 
-export function fromSaved(s) {
-  if (!s) return { screen: 'picker' };
-  return s.status === 'done' ? { screen: 'site', domain: s.domain } : { screen: 'scene', domain: s.domain, scene: s.scene };
-}
 
 export function persist(storage, view) {
   if (view.screen === 'picker') return clearState(storage);
@@ -80,7 +76,8 @@ function decide({ search, hash, storage }, eligible) {
     if (!eligible) return 'site';
     // Deep links from the site's own pages (?request=…#request) go straight to the page; nothing is saved, so the next plain visit still gets onboarding
     if (new URLSearchParams(search).has('request') || (hash && sceneFromHash(hash) < 0)) return 'site';
-    return loadState(storage)?.status === 'done' ? 'site' : 'onboarding';
+    // Only visitors who picked Other skip it; everyone else goes through the onboarding on every load
+    return choseOther(storage) ? 'site' : 'onboarding';
   } catch {
     return 'site';
   }
@@ -91,6 +88,16 @@ export const gate = ({ search, hash = '', phone, storage }) => decide({ search, 
 
 // 'onboarding' or 'site' for the desktop scroll onboarding at the top of the landing page (App.jsx)
 export const gateDesktop = ({ search, hash = '', phone, storage }) => decide({ search, hash, storage }, !phone);
+
+// True once a visitor picked Other: from then on they get the original landing page, with no onboarding
+export function choseOther(storage) {
+  try {
+    const s = storage && loadState(storage);
+    return s?.status === 'done' && s.domain === null;
+  } catch {
+    return false;
+  }
+}
 
 // The industry of a visit left mid-story, so the desktop picker can highlight it
 export function pendingDomain(storage) {

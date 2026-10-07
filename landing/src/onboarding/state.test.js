@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  KEY, SCENES, loadState, persist, clearState, pick, next, back, skip, fromSaved,
-  sceneFromHash, safeStorage, isPhone, gate, gateDesktop, savedDomain, pendingDomain, TEST_KEY,
+  KEY, SCENES, loadState, persist, clearState, pick, next, back, skip,
+  sceneFromHash, safeStorage, isPhone, gate, gateDesktop, savedDomain, pendingDomain, TEST_KEY, choseOther,
 } from './state.js';
 
 // A localStorage stand-in backed by a plain object
@@ -72,25 +72,21 @@ describe('transitions', () => {
   });
 });
 
-describe('persist and fromSaved', () => {
+describe('persist', () => {
   it('round-trips a scene', () => {
     const s = memory();
     persist(s, { screen: 'scene', domain: 'arch', scene: 3 });
-    expect(fromSaved(loadState(s))).toEqual({ screen: 'scene', domain: 'arch', scene: 3 });
+    expect(loadState(s)).toEqual({ v: 1, domain: 'arch', scene: 3, status: 'in-progress' });
   });
   it('round-trips a finished visit', () => {
     const s = memory();
     persist(s, { screen: 'site', domain: 'hotel' });
     expect(loadState(s)).toEqual({ v: 1, domain: 'hotel', scene: 0, status: 'done' });
-    expect(fromSaved(loadState(s))).toEqual({ screen: 'site', domain: 'hotel' });
   });
   it('the picker removes saved progress', () => {
     const s = saved({ v: 1, domain: 'tea', scene: 2, status: 'in-progress' });
     persist(s, { screen: 'picker' });
     expect(loadState(s)).toBe(null);
-  });
-  it('no saved state means the picker', () => {
-    expect(fromSaved(null)).toEqual({ screen: 'picker' });
   });
   it('clearState removes the key', () => {
     const s = saved({ v: 1, domain: 'tea', scene: 2, status: 'in-progress' });
@@ -139,8 +135,11 @@ describe('gate', () => {
   it('a phone visitor mid-journey gets onboarding', () => {
     expect(gate({ search: '', phone: true, storage: saved({ v: 1, domain: 'tea', scene: 2, status: 'in-progress' }) })).toBe('onboarding');
   });
-  it('a finished phone visitor gets the site', () => {
-    expect(gate({ search: '', phone: true, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'done' }) })).toBe('site');
+  it('a phone visitor who finished an industry journey gets onboarding again', () => {
+    expect(gate({ search: '', phone: true, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'done' }) })).toBe('onboarding');
+  });
+  it('a phone visitor who picked Other gets the site', () => {
+    expect(gate({ search: '', phone: true, storage: saved({ v: 1, domain: null, scene: 0, status: 'done' }) })).toBe('site');
   });
   it('?onboarding=off skips it', () => {
     expect(gate({ search: '?onboarding=off', phone: true, storage: memory() })).toBe('site');
@@ -211,7 +210,7 @@ describe('gate test mode (?onboarding=always)', () => {
     const s = done();
     gate({ search: '?onboarding=always', phone: true, storage: s });
     gate({ search: '?onboarding=normal', phone: true, storage: s });
-    persist(s, { screen: 'site', domain: 'tea' });
+    persist(s, { screen: 'site', domain: null });
     expect(gate({ search: '', phone: true, storage: s })).toBe('site');
     expect(TEST_KEY in s.data).toBe(false);
   });
@@ -227,8 +226,11 @@ describe('gateDesktop', () => {
   it('phones never get the desktop onboarding', () => {
     expect(gateDesktop({ search: '', phone: true, storage: memory() })).toBe('site');
   });
-  it('a finished visitor gets the site', () => {
-    expect(gateDesktop({ search: '', phone: false, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'done' }) })).toBe('site');
+  it('a desktop visitor who finished an industry journey gets onboarding again', () => {
+    expect(gateDesktop({ search: '', phone: false, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'done' }) })).toBe('onboarding');
+  });
+  it('a desktop visitor who picked Other gets the site', () => {
+    expect(gateDesktop({ search: '', phone: false, storage: saved({ v: 1, domain: null, scene: 0, status: 'done' }) })).toBe('site');
   });
   it('a visitor who left mid-story gets onboarding again', () => {
     expect(gateDesktop({ search: '', phone: false, storage: saved({ v: 1, domain: 'tea', scene: 0, status: 'in-progress' }) })).toBe('onboarding');
@@ -265,5 +267,18 @@ describe('pendingDomain', () => {
     expect(pendingDomain(memory())).toBe(null);
     expect(pendingDomain(null)).toBe(null);
     expect(pendingDomain(blocked)).toBe(null);
+  });
+});
+
+describe('choseOther', () => {
+  it('is true only after picking Other', () => {
+    expect(choseOther(saved({ v: 1, domain: null, scene: 0, status: 'done' }))).toBe(true);
+    expect(choseOther(saved({ v: 1, domain: 'tea', scene: 0, status: 'done' }))).toBe(false);
+    expect(choseOther(saved({ v: 1, domain: 'tea', scene: 2, status: 'in-progress' }))).toBe(false);
+    expect(choseOther(memory())).toBe(false);
+  });
+  it('is false without storage or when storage throws', () => {
+    expect(choseOther(null)).toBe(false);
+    expect(choseOther(blocked)).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SceneCard, Search, Records, Answer, IconMark } from './Scenes.jsx';
+import { SceneCard, Search, Records, Answer, IconMark, skipToSite } from './Scenes.jsx';
 import { buildLayouts, drawAt, sceneAt, restingLayout, shownScene, typedChars, desktopBudget } from './scrollSwarm.js';
 import { WIDE_PHOTOS } from './widePhotos.js';
 
@@ -111,7 +111,7 @@ export default function ScrollStory({ journey: j, onEnd, scrollFrom, smooth }) {
           <canvas className="dob-canvas" ref={canvas} aria-hidden="true" />
           <img className="dob-photo" ref={photo} alt="" data-on="false" />
           <div className="dob-progress" aria-hidden="true"><i ref={bar} /></div>
-          <a className="dob-skip dob-stage-skip" href="#main" onClick={onEnd}>Skip to site</a>
+          <a className="dob-skip dob-stage-skip" href="#main" onClick={skipToSite(onEnd)}>Skip to site</a>
           {[0, 1, 2, 3, 4].map(k => (
             <SceneCard key={k} journey={j} k={k} id={`dob-k${k}`}>
               {k === 3 && <Search question={j.ask.question} typedRef={typed} />}

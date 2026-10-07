@@ -25,7 +25,7 @@ import terraformLogo from '../images/logos/terraform.svg';
 import opentofuLogo from '../images/logos/opentofu.svg';
 import { DEMO_LIMITS, REQUEST_TYPES } from './options.js';
 import { JOURNEYS, tailorIndustries } from './onboarding/journeys.js';
-import { savedDomain, clearState, safeStorage, gateDesktop, isPhone } from './onboarding/state.js';
+import { savedDomain, clearState, safeStorage, gateDesktop, isPhone, choseOther } from './onboarding/state.js';
 
 // First-time desktop visitors get the scroll onboarding above the page; nobody else downloads it
 const DesktopOnboarding = lazy(() => import('./onboarding/desktop/DesktopOnboarding.jsx'));
@@ -39,9 +39,11 @@ class QuietGuard extends Component {
 
 export default function App() {
   const { govern, acquire, discover, exit } = pillars;
-  // Phone visitors who finished the onboarding see the page tailored to their industry (null for Other and desktop)
+  // Visitors who went through an industry journey see the page tailored to it (null for Other)
   const [journey, setJourney] = useState(() => JOURNEYS.find(j => j.id === savedDomain(safeStorage())) ?? null);
   const [desktopOnboarding] = useState(() => !isPhone() && gateDesktop({ search: location.search, hash: location.hash, phone: isPhone(), storage: safeStorage() }) === 'onboarding');
+  // Visitors who picked Other get the original page, with a quiet way back into the onboarding
+  const [otherChosen] = useState(() => choseOther(safeStorage()));
   function changeIndustry() {
     const s = safeStorage();
     if (s) clearState(s);
@@ -103,6 +105,7 @@ export default function App() {
           <div className="wrap">
             <div>
               {journey && <button type="button" className="domain-chip" onClick={changeIndustry}>Not {journey.short}? Change</button>}
+              {otherChosen && <button type="button" className="domain-chip" onClick={changeIndustry}>Choose your industry</button>}
               <h1>{journey ? journey.hero : <>Your company's history, kept safe and <span>put to work.</span></>}</h1>
               <p className="lede">Echo Spaces keeps your designs, records and brand heritage authentic for decades, and helps every team find and use them. It runs in your own cloud, under your own name.</p>
               <form className="pill-form glass" onSubmit={onHeroSubmit}>

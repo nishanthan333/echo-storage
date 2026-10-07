@@ -3,7 +3,7 @@ import Logo from '../../Logo.jsx';
 import { JOURNEYS, OTHER } from '../journeys.js';
 import { persist, pendingDomain } from '../state.js';
 import { motionOK } from '../PixelSwarm.js';
-import { StaticStory } from './Scenes.jsx';
+import { StaticStory, skipToSite } from './Scenes.jsx';
 import './desktop.css';
 
 const MOTION = motionOK(window);
@@ -52,7 +52,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
       <section className="dob-picker" aria-labelledby="dob-title">
         <div className="dob-bar">
           <Logo href="#top" />
-          <a className="dob-skip" href="#main" onClick={finish}>Skip to site</a>
+          <a className="dob-skip" href="#main" onClick={skipToSite(finish)}>Skip to site</a>
         </div>
         <p className="eyebrow">Welcome to Echo Spaces</p>
         <h2 id="dob-title">Which world are you from?</h2>

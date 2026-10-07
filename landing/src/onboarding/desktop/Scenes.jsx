@@ -2,6 +2,14 @@ import { CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
 import { RECORD_VERSIONS } from '../journeys.js';
 import { widePhoto } from './widePhotos.js';
 
+// "Skip to site" scrolls to the page without putting #main in the address bar: a hash there would count as a deep
+// link on the next load and skip the onboarding (see gate in state.js)
+export const skipToSite = done => e => {
+  e.preventDefault();
+  done();
+  document.getElementById('main')?.scrollIntoView();
+};
+
 // The text of each scene, shared by the scroll story and the reduced-motion version
 export function sceneText(j, k) {
   return [

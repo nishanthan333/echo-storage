@@ -163,3 +163,11 @@ Rules:
 - Restoring the scroll position mid-story.
 - Touch-specific gestures on tablets: tablets wider than 767px get this desktop version and scroll it by touch like any page.
 - New photography or copy (reused from the mobile journeys).
+
+## Amendment: who sees the onboarding (2026-10-07)
+
+Replaces "first visit only" and resuming mid-journey, on phones and desktop alike:
+
+- Visitors who pick **Other** are remembered in that browser (`{ domain: null, status: 'done' }`). Every later load shows the original landing page with no onboarding, plus a small "Choose your industry" link in the hero that forgets the choice and reloads into the picker.
+- **Everyone else** gets the onboarding on every load, starting at the picker: first-time visitors, people who finished or skipped an industry journey, and people who left mid-way. Resuming on the same scene is removed.
+- Unchanged: the landing page is tailored to the last industry journey; deep links (`?request=…`, a non-scene hash) skip the onboarding; the `?onboarding=` QA flags still work. "Skip to site" no longer adds `#main` to the address bar, so it doesn't count as a deep link on the next load.
