@@ -128,6 +128,8 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
   const [settled, setSettled] = useState(!MOTION);
   const [note, setNote] = useState(resumed);
   const [photoOk, setPhotoOk] = useState(true);
+  const [replay, setReplay] = useState(0);
+  const lastScene = useRef(null);
 
   useEffect(() => {
     if (!note) return;
@@ -149,7 +151,7 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
       sw.photo = null;
       sw.set([]);
       sw.resize(b.width, b.height);
-      setSettled(true);
+      setReplay(r => r + 1); // play the current scene again at the new size
     };
     addEventListener('resize', onResize);
     return () => { removeEventListener('resize', onResize); swarm.current.snap(); };
@@ -157,7 +159,8 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
 
   // Each scene: focus its heading, then play its swarm. Moving on snaps the swarm to its end state.
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
+    if (lastScene.current !== scene) heading.current?.focus({ preventScroll: true });
+    lastScene.current = scene;
     if (scene > 0) from.current = null;
     if (!MOTION) return;
     let live = true;
@@ -166,7 +169,7 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
       .catch(() => {})
       .finally(() => { if (live) setSettled(true); });
     return () => { live = false; swarm.current?.snap(); };
-  }, [scene]);
+  }, [scene, replay]);
 
   useEffect(() => {
     const onKey = e => {
