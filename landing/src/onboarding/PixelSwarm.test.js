@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { easeOut, easeInOut, particleBudget, stepFor, motionOK, sampleImage, sampleMask, pointIn, grey } from './PixelSwarm.js';
+import { describe, it, expect, afterEach } from 'vitest';
+import { easeOut, easeInOut, particleBudget, stepFor, motionOK, sampleImage, sampleMask, pointIn, grey, PixelSwarm } from './PixelSwarm.js';
 
 // An ImageData-like object from a list of [r, g, b, a] pixels, row by row
 const image = (width, height, pixels) => ({ width, height, data: Uint8ClampedArray.from(pixels.flat()) });
@@ -105,5 +105,62 @@ describe('grey', () => {
     expect(grey('rgb(255,255,255)')).toBe('rgb(255,255,255)');
     expect(grey('rgb(100,100,100)')).toBe('rgb(100,100,100)');
     expect(grey('rgb(255,0,0)')).toBe('rgb(77,77,77)');
+  });
+});
+
+describe('PixelSwarm', () => {
+  // Stub globals for animation testing
+  const savedRaf = globalThis.requestAnimationFrame;
+  const savedCaf = globalThis.cancelAnimationFrame;
+  let rafCallback;
+
+  afterEach(() => {
+    globalThis.requestAnimationFrame = savedRaf;
+    globalThis.cancelAnimationFrame = savedCaf;
+  });
+
+  it('uses final size when animateTo is interrupted mid-flight', async () => {
+    // Mock canvas
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        setTransform() {},
+        clearRect() {},
+        fillRect() {},
+        fillStyle: ''
+      })
+    };
+
+    // Stub requestAnimationFrame to capture callback without calling it
+    globalThis.requestAnimationFrame = (callback) => {
+      rafCallback = callback;
+      return 1;
+    };
+    globalThis.cancelAnimationFrame = () => {};
+
+    const sw = new PixelSwarm(canvas);
+    sw.set([{ x: 0, y: 0, color: 'rgb(0,0,0)' }], 4);
+
+    // Start first animation: size 4 → 8
+    const first = sw.animateTo(() => ({ x: 10, y: 10 }), { size: 8 });
+
+    // Start second animation without size (should default to 8, not mid-flight size)
+    const second = sw.animateTo(() => ({ x: 20, y: 20 }));
+
+    // Await first (should resolve immediately via snap)
+    await first;
+
+    // After snap, size should be 8 from first animation
+    expect(sw.size).toBe(8);
+
+    // Snap the second animation
+    sw.snap();
+    await second;
+
+    // Verify second animation ended with size 8 and correct position
+    expect(sw.size).toBe(8);
+    expect(sw.particles[0].x).toBe(20);
+    expect(sw.particles[0].y).toBe(20);
   });
 });

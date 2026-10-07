@@ -96,8 +96,9 @@ export class PixelSwarm {
   }
 
   // Move every particle to target(p, i) → { x, y, color? }. Resolves when all have arrived, or at once on snap().
-  animateTo(target, { duration = 1000, delay = () => 0, size = this.size, ease = easeOut } = {}) {
+  animateTo(target, { duration = 1000, delay = () => 0, size, ease = easeOut } = {}) {
     this.snap();
+    size ??= this.size;
     const from = this.size;
     this.particles.forEach((p, i) => {
       const t = target(p, i);
