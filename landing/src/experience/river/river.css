@@ -17,7 +17,8 @@
 .river-hint { font: .85rem var(--mono); margin-top: 16px !important; }
 
 /* The story: a tall section with a sticky full-screen stage */
-.river-story { height: 1400vh; position: relative; }
+/* Clear the generic section padding from styles.css to keep the sticky stage pinned for the whole story */
+.river-story { height: 1400vh; position: relative; padding: 0; }
 .river-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
 .river-canvas { display: block; width: 100%; height: 100%; }
 .river-bar { position: absolute; inset: 0 0 auto; height: 4px; background: rgb(148 163 184 / .2); }
