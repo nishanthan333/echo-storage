@@ -165,19 +165,3 @@ export const effectsAt = p => ({
   answer: clamp((p - 11.3) * 3),
   page: clamp((p - 12) * 2),
 });
-
-// Legacy names the current page, static story and scene still import until Tasks 3–4 move them onto the stops.
-// Task 4 deletes this block.
-export const STAGE_COUNT = 6;
-export const STAGES = [
-  { chip: 'Create', heading: 'Your history starts the moment a record is made.', body: 'Papers, photos, drawings and emails pile up across the organisation, year after year.' },
-  { chip: 'Add', heading: 'Add what you already have.', body: 'Bulk upload, no special setup. Every item passes a scanner and becomes a safe digital copy.' },
-  { chip: 'Catalogue', heading: 'Everything gets catalogued for you.', body: 'Dates, people and places are picked up automatically, and records sort themselves.' },
-  { chip: 'Index', heading: 'Echo Spaces learns what each record means.', body: 'In your cloud, related records gather together by meaning, not just by name.' },
-  { chip: 'Ask', heading: 'Anyone can ask a question in plain words.', body: '“When did we first export to Russia?” The records that matter light up.' },
-  { chip: 'Insight', heading: 'Answers come back with their sources.', body: 'Every answer links to the exact pages it came from, so your team can trust it.' },
-];
-export const stageAt = p => Math.min(STAGE_COUNT - 1, Math.max(0, Math.floor(p)));
-export const PERSON = [24, 0, 3];
-export const PERSON_HEAD = [24, 4.6, 3];
-export const CLOUD_EXIT = [14, 10, 1];

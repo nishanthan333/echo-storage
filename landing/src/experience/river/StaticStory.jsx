@@ -1,5 +1,5 @@
-// The river story without 3D: six still cards for visitors who asked for less motion, are saving data or have no WebGL.
-import { STAGES, ANSWER } from './story.js';
+// The river story without 3D: six step cards listing their stops, for visitors who asked for less motion, are saving data or have no WebGL.
+import { STEPS, STOPS, ANSWER } from './story.js';
 
 const KIND = ['#ffffff', '#f59e0b', '#22c55e']; // paper, photo, drawing
 const GLOW = '#2563eb';
@@ -71,12 +71,16 @@ export default function StaticStory() {
   return (
     <section className="river-static" aria-label="The journey, step by step">
       <ol>
-        {STAGES.map((s, k) => (
-          <li key={s.chip}>
-            <Art k={k} />
-            <p className="river-cap-kicker">{k + 1} · {s.chip}</p>
-            <h2>{s.heading}</h2>
-            <p>{s.body}</p>
+        {STEPS.map((name, s) => (
+          <li key={name}>
+            <Art k={s} />
+            <h2>{`${s + 1} · ${name}`}</h2>
+            {STOPS.filter(stop => stop.step === s).map(stop => (
+              <div key={stop.heading} className="river-static-stop">
+                <h3>{stop.heading}</h3>
+                <p>{stop.body}</p>
+              </div>
+            ))}
           </li>
         ))}
       </ol>

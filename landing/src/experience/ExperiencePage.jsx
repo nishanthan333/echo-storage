@@ -2,7 +2,7 @@
 // The 3D scene only illustrates; the captions are the story, so the page reads the same without it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SiteHeader, SiteFooter } from '../SiteChrome.jsx';
-import { STAGES, STAGE_COUNT, stageAt, effectsAt, progressFrom } from './river/story.js';
+import { STEPS, STOPS, STOP_COUNT, stopAt, firstStopOf, kickerFor, effectsAt, progressFrom } from './river/story.js';
 import { prefersStatic, qualityFor } from './river/fallback.js';
 import StaticStory, { AnswerCard } from './river/StaticStory.jsx';
 import RiverCanvas from './river/RiverCanvas.jsx';
@@ -14,7 +14,7 @@ export default function ExperiencePage() {
   const storyRef = useRef(null), answerRef = useRef(null), barRef = useRef(null);
   const [fallback, setFallback] = useState(() => !hasWindow || prefersStatic(window));
   const [quality] = useState(() => (hasWindow ? qualityFor(window) : 'lite'));
-  const [stage, setStage] = useState(0);
+  const [stop, setStop] = useState(0);
   const fail = useCallback(() => setFallback(true), []);
 
   // Captions, progress bar and answer card follow scroll even before three.js has loaded
@@ -24,9 +24,9 @@ export default function ExperiencePage() {
     const update = () => {
       frame = 0;
       const p = progressFrom(storyRef.current.getBoundingClientRect(), window.innerHeight);
-      setStage(stageAt(p));
+      setStop(stopAt(p));
       answerRef.current.style.opacity = effectsAt(p).answer;
-      barRef.current.style.transform = `scaleX(${p / STAGE_COUNT})`;
+      barRef.current.style.transform = `scaleX(${p / STOP_COUNT})`;
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -39,10 +39,10 @@ export default function ExperiencePage() {
     };
   }, [fallback]);
 
-  // A step chip scrolls to just inside the start of its stage
+  // A step chip scrolls to just inside the start of that step's first stop
   const jump = k => {
     const el = storyRef.current;
-    const top = el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * (k / STAGE_COUNT) + 1;
+    const top = el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * (k / STOP_COUNT) + 1;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
   };
@@ -64,16 +64,19 @@ export default function ExperiencePage() {
               <RiverCanvas storyRef={storyRef} quality={quality} onFail={fail} />
               <div className="river-bar" aria-hidden="true"><i ref={barRef} /></div>
               <nav className="river-steps" aria-label="Steps">
-                {STAGES.map((s, k) => (
-                  <button key={s.chip} type="button" aria-current={k === stage ? 'step' : undefined} onClick={() => jump(k)}>
-                    <span className="river-step-n">{k + 1}</span> <span className="river-step-label">{s.chip}</span>
+                {STEPS.map((name, s) => (
+                  <button key={name} type="button" aria-current={s === STOPS[stop].step ? 'step' : undefined} onClick={() => jump(firstStopOf(s))}>
+                    <span className="river-step-n">{s + 1}</span> <span className="river-step-label">{name}</span>
                   </button>
                 ))}
               </nav>
+              <ol className="river-dots" aria-hidden="true">
+                {STOPS.map((s, k) => <li key={s.heading} className={k === stop ? 'on' : undefined} />)}
+              </ol>
               <ol className="river-captions">
-                {STAGES.map((s, k) => (
-                  <li key={s.chip} className={k === stage ? 'on' : undefined}>
-                    <p className="river-cap-kicker">{k + 1} · {s.chip}</p>
+                {STOPS.map((s, k) => (
+                  <li key={s.heading} className={k === stop ? 'on' : undefined}>
+                    <p className="river-cap-kicker">{kickerFor(k)}</p>
                     <h2>{s.heading}</h2>
                     <p>{s.body}</p>
                   </li>
