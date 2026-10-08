@@ -1,0 +1,67 @@
+/* /experience: the river of data (src/experience/river). Builds on the tokens and .btn, .eyebrow in styles.css. */
+.river-page {
+  --river-bg: #0b1220;
+  --river-text: #e2e8f0;
+  --river-muted: #94a3b8;
+  --river-card: rgb(255 255 255 / .95);
+  --river-card-text: #0f172a;
+  --river-card-muted: #475569;
+  background: var(--river-bg);
+  color: var(--river-text);
+}
+
+.river-intro { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 96px 24px 48px; }
+.river-intro .eyebrow { color: #60a5fa; margin: 0; }
+.river-intro h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.03em; line-height: 1.05; margin: 0; }
+.river-intro p { color: var(--river-muted); margin: 0; max-width: 52ch; }
+.river-hint { font: .85rem var(--mono); margin-top: 16px !important; }
+
+/* The story: a tall section with a sticky full-screen stage */
+.river-story { height: 700vh; position: relative; }
+.river-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.river-canvas { display: block; width: 100%; height: 100%; }
+.river-bar { position: absolute; inset: 0 0 auto; height: 4px; background: rgb(148 163 184 / .2); }
+.river-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+.river-steps { position: absolute; top: 20px; left: 50%; translate: -50% 0; display: flex; gap: 6px; }
+.river-steps button { font: 500 .8rem var(--mono); min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px; background: rgb(15 23 42 / .8); color: #cbd5e1; cursor: pointer; }
+.river-steps button[aria-current] { background: var(--accent); color: #fff; }
+.river-steps button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+/* All six captions stay in the DOM so screen readers read the whole story; only the current one is visible */
+.river-captions { list-style: none; margin: 0; padding: 0; position: absolute; left: 48px; bottom: 48px; width: min(440px, calc(100% - 32px)); }
+.river-captions li { position: absolute; inset: auto 0 0; padding: 22px 24px; border-radius: var(--r); background: var(--river-card); color: var(--river-card-text); box-shadow: 0 20px 40px rgb(0 0 0 / .35); opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; pointer-events: none; }
+.river-captions li.on { opacity: 1; transform: none; pointer-events: auto; }
+.river-cap-kicker { font: 500 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.river-captions h2, .river-static h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -.02em; margin: 6px 0; }
+.river-captions li > p:last-child, .river-static li > p:last-child { margin: 0; color: var(--river-card-muted); }
+
+.river-answer { position: absolute; right: 48px; top: 26%; width: min(360px, calc(100% - 32px)); padding: 18px 20px; border-radius: 20px; background: var(--river-card); color: var(--river-card-text); box-shadow: 0 20px 40px rgb(0 0 0 / .35); opacity: 0; }
+.river-answer-kicker { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.river-answer p { margin: 0; }
+.river-answer blockquote { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #f1f5f9; font-size: .85rem; }
+
+/* The static story */
+.river-static { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; }
+.river-static ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.river-static li { padding: 16px 16px 22px; border-radius: var(--r); background: var(--river-card); color: var(--river-card-text); }
+.river-static svg { display: block; width: 100%; height: auto; border-radius: 14px; margin-bottom: 14px; }
+.river-answer-static { position: static; opacity: 1; margin: 24px auto 0; }
+
+.river-outro { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 20px; text-align: center; padding: 64px 24px; }
+.river-outro h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.02em; margin: 0; }
+
+/* Phones: numbers-only chips (labels stay in the accessible name) and a caption card no taller than 35% of the screen */
+@media (max-width: 767px) {
+  .river-steps { top: 14px; gap: 4px; }
+  .river-steps button { min-width: 36px; padding: 6px 10px; }
+  .river-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .river-captions { left: 16px; right: 16px; bottom: 16px; width: auto; }
+  .river-captions li { padding: 16px 18px; max-height: 35vh; max-height: 35dvh; overflow: auto; }
+  .river-captions h2, .river-static h2 { font-size: 1.25rem; }
+  .river-answer { left: 16px; right: 16px; top: 64px; width: auto; font-size: .9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .river-captions li { transition: none; }
+}
