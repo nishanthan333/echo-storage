@@ -143,24 +143,25 @@ export function recordAt(r, p) {
   else if (p < 7) scale = 1;
   else if (r.match && p >= 11) scale = lerp(0.55, 0, clamp((p - 11) * 0.9));
   else scale = lerp(1, 0.55, clamp((p - 7) * 1.2));
-  const scanned = pos[0] > GATE_X;
+  // Ramp over two units past the gate so glow and spin don't snap in one frame
+  const scan = clamp((pos[0] - GATE_X) / 2);
   const lit = r.match ? clamp((p - 10) * 1.5) : 0;
   const tags = p > 5.2 && p < 8 ? [0, 1, 2].filter(j => p > 5.2 + j * 0.15).length : 0;
   return {
     pos,
     scale: Math.max(scale, 0.001),
-    glow: (scanned ? SCANNED : 0) + lit * LIT,
+    glow: SCANNED * scan + lit * LIT,
     tags,
-    spin: [Math.sin(clamp(p - 7) * Math.PI) * 1.2, scanned ? 0.25 * (r.kind - 1) * (1 - clamp(p - 7)) : 0, 0],
+    spin: [Math.sin(clamp(p - 7) * Math.PI) * 1.2, 0.25 * (r.kind - 1) * scan * (1 - clamp(p - 7)), 0],
   };
 }
 
 // Strength of the landmark and answer effects at progress p
 export const effectsAt = p => ({
   vault: clamp((p - 4) * 2),
-  question: clamp((p - 9.1) * 3) * (1 - clamp((p - 11.2) * 3)),
+  question: clamp((p - 9.1) * 3) * (1 - clamp((p - 11.2) * 3.4)),
   questionRise: clamp(p - 9),
-  links: clamp((p - 10.2) * 2) * 0.8,
+  links: clamp((p - 10.2) * 2) * 0.8 * (1 - clamp((p - 11) * 2)),
   beam: clamp((p - 11) * 1.4),
   answer: clamp((p - 11.3) * 3),
   page: clamp((p - 12) * 2),

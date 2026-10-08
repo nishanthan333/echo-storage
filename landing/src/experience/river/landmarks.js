@@ -3,7 +3,7 @@
 // Each builder returns { name, group, tick?(seconds), pose?(p) }; pose is a pure function of scroll, tick is time only.
 // Labels and the ledger page draw on a canvas, so they are skipped where there is no document (tests, server render).
 import * as THREE from 'three';
-import { OFFICE, DOCK_X, GATE_X, VAULT, MILL_X, RIVER_Z, CLOUD, KIOSK, PAVILION, effectsAt, lerp } from './story.js';
+import { OFFICE, DOCK_X, GATE_X, VAULT, MILL_X, RIVER_Z, CLOUD, KIOSK, PAVILION, LECTERN, effectsAt, lerp } from './story.js';
 
 export const KINDS = [0xffffff, 0xf59e0b, 0x22c55e]; // paper, photo, drawing
 
@@ -269,8 +269,9 @@ function buildPavilion() {
     shelf.rotation.y = faceCentre(x, z);
     for (let r = 0; r < 4; r++) for (let b = 0; b < 6; b++) box(shelf, [0.3, 0.7, 0.4], spines[(r + b) % 4], [-0.9 + b * 0.36, -1.4 + r * 0.95, 0.2]);
   }
-  cyl(g, [0.2, 0.35, 2.2, 8], shelfMat, [0, 1.3, 2]);
-  const board = box(g, [1.6, 0.1, 1.1], shelfMat, [0, 2.45, 2]);
+  const lx = LECTERN[0] - PAVILION[0], lz = LECTERN[2] - PAVILION[2];
+  cyl(g, [0.2, 0.35, 2.2, 8], shelfMat, [lx, 1.3, lz]);
+  const board = box(g, [1.6, 0.1, 1.1], shelfMat, [lx, LECTERN[1] - PAVILION[1] - 0.15, lz]);
   board.rotation.x = 0.35; // sloping down towards the reader
   let pageMat;
   if (typeof document !== 'undefined' && document.createElement('canvas').getContext('2d')) {

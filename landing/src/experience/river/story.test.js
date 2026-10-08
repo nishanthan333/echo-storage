@@ -136,6 +136,12 @@ describe('records', () => {
     expect(recordAt(r, 4).glow).toBeGreaterThan(0);
     expect(recordAt(r, 10.8).glow).toBeGreaterThan(recordAt(r, 9).glow);
   });
+  it('ramps its glow smoothly across the gate', () => {
+    for (let p = 3; p < 4 - 1e-9; p += 0.01) {
+      const a = recordAt(records[0], p).glow, b = recordAt(records[0], p + 0.01).glow;
+      expect(Math.abs(b - a)).toBeLessThan(0.2);
+    }
+  });
   it('carry their tag chips only around the mill', () => {
     const r = records[0];
     expect(recordAt(r, 4).tags).toBe(0);
@@ -150,7 +156,9 @@ describe('effectsAt', () => {
     expect(effectsAt(4.5).vault).toBe(1);
     expect(effectsAt(9).question).toBe(0);
     expect(effectsAt(9.5).question).toBe(1);
+    expect(effectsAt(11.5).question).toBe(0);
     expect(effectsAt(11.6).question).toBe(0);
+    expect(effectsAt(11.6).links).toBe(0);
     expect(effectsAt(9).links).toBe(0);
     expect(effectsAt(10.7).links).toBeCloseTo(0.8);
     expect(effectsAt(11.8).beam).toBe(1);
