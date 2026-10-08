@@ -2,7 +2,7 @@
 // Every story movement comes from story.js; this file only turns those numbers into meshes.
 import * as THREE from 'three';
 import { QUALITY } from './fallback.js';
-import { makeRecords, recordAt, effectsAt, riverAt, cameraAt, seeded, PERSON, PERSON_HEAD, CLOUD_EXIT } from './story.js';
+import { makeRecords, recordAt, effectsAt, riverAt, cameraAt, zoomFor, seeded, PERSON, PERSON_HEAD, CLOUD_EXIT } from './story.js';
 import { disposeScene } from '../disposeScene.js';
 
 const DUSK = { bg: 0x0b1220, ground: 0x111a2e, river: 0x1d4ed8, building: 0x1e293b, roof: 0x334155, cloud: 0x334155, glow: 0x2563eb, light: 0x60a5fa };
@@ -69,11 +69,14 @@ function addBackground(scene, q, rnd) {
   return flies;
 }
 
+// Fog and far-plane distances at the base (wide-screen) camera distance; resize() scales them on narrow screens
+const FOG_NEAR = 30, FOG_FAR = 90, CAMERA_FAR = 200;
+
 export function buildWorld(level = 'full') {
   const q = QUALITY[level], rnd = seeded(11);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(DUSK.bg);
-  scene.fog = new THREE.Fog(DUSK.bg, 30, 90);
+  scene.fog = new THREE.Fog(DUSK.bg, FOG_NEAR, FOG_FAR);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(-10, 20, 12);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.55), sun);
@@ -222,7 +225,7 @@ export function createRiverScene(canvas, level) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(QUALITY[level].pixelRatio, globalThis.devicePixelRatio || 1));
   const world = buildWorld(level);
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, CAMERA_FAR);
   let p = 0;
 
   const draw = () => {
@@ -240,6 +243,10 @@ export function createRiverScene(canvas, level) {
       if (!w || !h) return; // hidden or not laid out yet: keep the last good size
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      const z = zoomFor(camera.aspect);
+      world.scene.fog.near = FOG_NEAR * z;
+      world.scene.fog.far = FOG_FAR * z;
+      camera.far = CAMERA_FAR * z;
       camera.updateProjectionMatrix();
       draw();
     },

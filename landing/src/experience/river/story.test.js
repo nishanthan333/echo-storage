@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  STAGES, ANSWER, stageAt, progressFrom, cameraAt, CAMERA_STOPS, riverAt,
+  STAGES, ANSWER, stageAt, progressFrom, cameraAt, zoomFor, CAMERA_STOPS, riverAt,
   makeRecords, recordAt, effectsAt, PERSON_HEAD,
 } from './story.js';
 
@@ -57,6 +57,21 @@ describe('cameraAt', () => {
     const wide = cameraAt(3.1, 16 / 9), tall = cameraAt(3.1, 0.5);
     expect(tall.look).toEqual(wide.look);
     expect(dist(tall.pos, tall.look)).toBeGreaterThan(dist(wide.pos, wide.look));
+  });
+});
+
+describe('zoomFor', () => {
+  it('is 1 on wide screens and grows as the screen narrows', () => {
+    expect(zoomFor(16 / 9)).toBe(1);
+    expect(zoomFor(1.6)).toBe(1);
+    expect(zoomFor(0.5)).toBeCloseTo(3.2);
+  });
+  it('keeps every look-at point less than halfway into the scaled fog on a phone', () => {
+    const a = 390 / 844, z = zoomFor(a);
+    for (const p of [0.2, 1.2, 2.2, 3.2, 4.2, 5.2, 6]) {
+      const c = cameraAt(p, a);
+      expect(dist(c.pos, c.look)).toBeLessThan(30 * z + (90 - 30) * z * 0.5);
+    }
   });
 });
 

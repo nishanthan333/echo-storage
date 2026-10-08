@@ -42,12 +42,15 @@ export const CAMERA_STOPS = [
   { pos: [22, 8, 20], look: [21, 5, 0] },
 ];
 
+// How far the camera pulls back on narrow screens (1 on wide ones); the fog and far plane scale by the same factor
+export const zoomFor = aspect => Math.max(1, 1.6 / aspect);
+
 // Holds at a stage's stop for the first 45% of it, then eases to the next. Narrow screens pull back so the scene fits.
 export function cameraAt(p, aspect) {
   const k = stageAt(p), t = ease(clamp((p - k - 0.45) / 0.55));
   const a = CAMERA_STOPS[k], b = CAMERA_STOPS[k + 1];
   const look = mix(a.look, b.look, t), pos = mix(a.pos, b.pos, t);
-  const zoom = Math.max(1, 1.6 / aspect);
+  const zoom = zoomFor(aspect);
   return { pos: pos.map((v, i) => look[i] + (v - look[i]) * zoom), look };
 }
 

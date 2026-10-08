@@ -31,7 +31,12 @@ export default function ExperiencePage() {
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
     addEventListener('scroll', onScroll, { passive: true });
-    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', onScroll); };
+    addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', onScroll);
+    };
   }, [fallback]);
 
   // A step chip scrolls to just inside the start of its stage

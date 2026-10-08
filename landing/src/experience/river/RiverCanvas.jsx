@@ -8,14 +8,17 @@ export default function RiverCanvas({ storyRef, quality, onFail }) {
   useEffect(() => {
     let river = null, frame = 0, ambient = 0, onScreen = true, gone = false;
     const progress = () => progressFrom(storyRef.current.getBoundingClientRect(), window.innerHeight);
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; river.render(progress()); }); };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (onScreen) river.render(progress()); }); };
     const onResize = () => river.resize();
     // Fireflies, river specks and the scanner keep moving, but only while the story is on screen and the tab is visible
     const loop = time => {
       ambient = requestAnimationFrame(loop);
       if (onScreen && !document.hidden) river.tick(time / 1000);
     };
-    const seen = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; });
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen && river) river.render(progress()); // catch up on scrolling missed while off screen
+    });
 
     import('./RiverScene.js').then(({ createRiverScene }) => {
       if (gone) return;

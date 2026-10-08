@@ -60,7 +60,7 @@ function Art({ k }) {
 export function AnswerCard({ ref, className = '' }) {
   return (
     <aside ref={ref} className={`river-answer ${className}`.trim()}>
-      <p className="river-answer-kicker">Example answer · 3 sources</p>
+      <p className="river-answer-kicker">Example answer</p>
       <p>{ANSWER.text}</p>
       <blockquote>{ANSWER.source}</blockquote>
     </aside>
