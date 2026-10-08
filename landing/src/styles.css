@@ -92,6 +92,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 /* Holds a looping video and its pause button */
 .loop-media { position: relative; }
 .nav .btn { min-height: 44px; }
+/* Seven nav links only just fit: tighten the spacing on narrower desktops so the CTA isn't clipped */
+@media (max-width: 1140px) {
+  .nav { gap: 20px; }
+  .nav nav { gap: 18px; }
+}
+@media (max-width: 1040px) {
+  .nav nav { gap: 12px; }
+}
 
 /* Hero */
 .hero { padding: 80px 0 104px; }

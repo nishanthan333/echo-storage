@@ -1,0 +1,422 @@
+/* Experience Page Styles: Locked Screen 3D Cyber-Vault Skyscraper */
+
+/* Screen Lock: fills 100vh, no page scroll */
+.tower-page-locked {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Nav Bar at top */
+.tower-page-locked .nav-shell {
+  position: relative;
+  top: 0;
+  padding: 12px 24px 0;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+/* Main 3D Container filling remaining screen */
+.tower-screen-viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.tower-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Sci-Fi Atmospheric Vignette */
+.tower-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 55%, rgb(15 23 42 / 0.1) 100%),
+    linear-gradient(180deg, rgb(238 243 251 / 0.35) 0%, transparent 15%, transparent 85%, rgb(238 243 251 / 0.6) 100%);
+}
+
+/* Top Telemetry & Floor Progress Bar */
+.elevator-hud-top {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  right: 24px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.elevator-hud-top > * {
+  pointer-events: auto;
+}
+
+.hud-telemetry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.88);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font: 600 0.8125rem var(--mono);
+  color: var(--text);
+}
+
+.beacon-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #00f0ff;
+  box-shadow: 0 0 12px #00f0ff;
+  animation: beaconPulse 1.8s infinite;
+}
+
+@keyframes beaconPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+/* Floor Progress Track (Center Top) */
+.floor-segmented-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgb(255 255 255 / 0.85);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.track-segment {
+  width: 24px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(203 213 225 / 0.8);
+  transition: all 0.3s ease;
+}
+
+.track-segment.passed {
+  background: var(--accent);
+}
+
+.track-segment.active {
+  background: #00f0ff;
+  box-shadow: 0 0 8px #00f0ff;
+  transform: scaleY(1.4);
+}
+
+.scroll-hint-pill {
+  font: 500 0.75rem var(--mono);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+/* Floor Quick Jump Elevator Panel (Right Side Buttons) */
+.elevator-floor-selector {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgb(255 255 255 / 0.85);
+  padding: 12px 10px;
+  border-radius: 24px;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 16px 36px rgb(15 23 42 / 0.09);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.floor-jump-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font: 600 0.8125rem var(--mono);
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.floor-jump-btn:hover {
+  background: #fff;
+  color: var(--text);
+  transform: translateX(-2px);
+}
+
+.floor-jump-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgb(37 99 235 / 0.3);
+  transform: scale(1.04);
+}
+
+/* Floating Room Narrative Card (Left Overlay) */
+.room-narrative-card {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  max-width: 470px;
+  width: calc(100% - 64px);
+  z-index: 10;
+  border-radius: 28px;
+  padding: 26px 30px;
+  background: rgb(255 255 255 / 0.93);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 24px 60px rgb(15 23 42 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: cardFadeIn 0.25s ease-out;
+}
+
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.room-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.floor-number-badge {
+  font: 700 0.8125rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.altitude-meter {
+  font: 600 0.75rem var(--mono);
+  color: var(--muted);
+}
+
+.room-narrative-card h2 {
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.room-subtitle {
+  font-size: 0.875rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.room-desc {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+/* Room Telemetry Grid */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgb(248 250 252 / 0.85);
+  border: 1px solid rgb(226 232 240 / 0.8);
+  margin-bottom: 18px;
+}
+
+.telemetry-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.telemetry-label {
+  font: 500 0.6875rem var(--mono);
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.telemetry-val {
+  font: 600 0.75rem var(--mono);
+  color: var(--text);
+  margin-top: 2px;
+}
+
+/* Room Test Drive Interactive Trigger */
+.room-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.room-nav-arrows {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.nav-arrow-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgb(203 213 225 / 0.8);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-arrow-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.nav-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.room-test-result {
+  font-size: 0.8125rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgb(240 253 244 / 0.95);
+  color: #15803d;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Cloud Summit Banner when at Floor 5 */
+.cloud-summit-banner {
+  position: absolute;
+  top: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 12px 30px rgb(37 99 235 / 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.cloud-summit-banner span {
+  font: 600 0.8125rem var(--sans);
+  color: var(--text);
+}
+
+.cloud-summit-banner .btn {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 0.75rem;
+}
+
+/* Mobile & Tablet Adjustments */
+@media (max-width: 960px) {
+  .elevator-floor-selector {
+    display: none;
+  }
+  .room-narrative-card {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    padding: 20px 22px;
+  }
+  .room-narrative-card h2 {
+    font-size: 1.25rem;
+  }
+  .room-desc {
+    font-size: 0.8125rem;
+    margin-bottom: 12px;
+  }
+  .telemetry-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .elevator-hud-top {
+    top: 10px;
+    left: 14px;
+    right: 14px;
+    gap: 8px;
+  }
+  .floor-segmented-track {
+    display: none;
+  }
+  .room-narrative-card {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 16px;
+  }
+}
+
+/* Shown instead of the 3D canvas when the browser has no WebGL */
+.tower-3d-fallback { display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); font-size: .9375rem; }
