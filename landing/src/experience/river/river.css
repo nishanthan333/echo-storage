@@ -23,7 +23,8 @@
 .river-bar { position: absolute; inset: 0 0 auto; height: 4px; background: rgb(148 163 184 / .2); }
 .river-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
 
-.river-steps { position: absolute; top: 20px; left: 50%; translate: -50% 0; display: flex; gap: 6px; }
+/* The sticky site header (.nav-shell) has its bottom edge at 74px; overlays start below it */
+.river-steps { position: absolute; top: 88px; left: 50%; translate: -50% 0; display: flex; gap: 6px; }
 .river-steps button { font: 500 .8rem var(--mono); min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px; background: rgb(15 23 42 / .8); color: #cbd5e1; cursor: pointer; }
 .river-steps button[aria-current] { background: var(--accent); color: #fff; }
 .river-steps button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
@@ -53,13 +54,13 @@
 
 /* Phones: numbers-only chips (labels stay in the accessible name) and a caption card no taller than 35% of the screen */
 @media (max-width: 767px) {
-  .river-steps { top: 14px; gap: 4px; }
+  .river-steps { top: 84px; gap: 4px; }
   .river-steps button { min-width: 36px; padding: 6px 10px; }
   .river-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .river-captions { left: 16px; right: 16px; bottom: 16px; width: auto; }
   .river-captions li { padding: 16px 18px; max-height: 35vh; max-height: 35dvh; overflow: auto; }
   .river-captions h2, .river-static h2 { font-size: 1.25rem; }
-  .river-answer { left: 16px; right: 16px; top: 64px; width: auto; font-size: .9rem; }
+  .river-answer { left: 16px; right: 16px; top: 132px; width: auto; font-size: .9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
