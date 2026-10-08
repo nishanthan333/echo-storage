@@ -15,6 +15,10 @@ describe('copy', () => {
     expect(ANSWER.text).toContain('1958');
     expect(ANSWER.source).toContain('Estate ledger');
   });
+  it('uses typographic quotes in Ask stage and Answer source', () => {
+    expect(STAGES[4].body).toBe('“When did we first export to Russia?” The records that matter light up.');
+    expect(ANSWER.source).toBe('Estate ledger, 1958 · page 42 — “120 chests BOP, shipped for Moscow”');
+  });
 });
 
 describe('stageAt', () => {
