@@ -4,21 +4,27 @@ import { recordAt } from './story.js';
 import { disposeScene } from '../disposeScene.js';
 
 describe('buildWorld', () => {
-  it('has 72 records at full quality and 36 at lite', () => {
-    expect(buildWorld('full').records).toHaveLength(72);
-    expect(buildWorld('lite').records).toHaveLength(36);
+  it('has 48 records at full quality and 24 at lite', () => {
+    expect(buildWorld('full').records).toHaveLength(48);
+    expect(buildWorld('lite').records).toHaveLength(24);
   });
   it('drops the fireflies at lite quality', () => {
     expect(buildWorld('full').fireflies).not.toBeNull();
     expect(buildWorld('lite').fireflies).toBeNull();
   });
-  it('poses each record where story.js says', () => {
+  it('places the six landmarks in the scene', () => {
+    const { scene } = buildWorld('lite');
+    for (const name of ['office', 'dock', 'mill', 'cloud', 'kiosk', 'pavilion']) expect(scene.getObjectByName(name)).toBeTruthy();
+  });
+  it.each([0.5, 3.4, 6.1, 9, 12.6])('poses each record where story.js says at p=%s', p => {
     const world = buildWorld('lite');
-    world.pose(4.5);
-    for (const { mesh, data } of world.records) {
-      const want = recordAt(data, 4.5);
+    world.pose(p);
+    for (const { mesh, tags, data } of world.records) {
+      const want = recordAt(data, p);
       mesh.position.toArray().forEach((v, i) => expect(v).toBeCloseTo(want.pos[i]));
+      expect(mesh.scale.x).toBeCloseTo(want.scale);
       expect(mesh.material.emissiveIntensity).toBeCloseTo(want.glow);
+      expect(tags.filter(t => t.visible)).toHaveLength(want.tags);
     }
   });
   it('keeps the ambient motion going without throwing', () => {

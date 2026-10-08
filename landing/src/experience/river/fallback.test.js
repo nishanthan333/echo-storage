@@ -28,7 +28,7 @@ describe('qualityFor', () => {
 
 describe('QUALITY', () => {
   it('halves the scene for lite and drops the fireflies', () => {
-    expect(QUALITY.full).toEqual({ records: 72, stars: 900, trees: 70, fireflies: 120, pixelRatio: 2 });
-    expect(QUALITY.lite).toEqual({ records: 36, stars: 450, trees: 35, fireflies: 0, pixelRatio: 1.5 });
+    expect(QUALITY.full).toEqual({ records: 48, stars: 900, trees: 70, fireflies: 120, pixelRatio: 2 });
+    expect(QUALITY.lite).toEqual({ records: 24, stars: 450, trees: 35, fireflies: 0, pixelRatio: 1.5 });
   });
 });

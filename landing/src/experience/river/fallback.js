@@ -9,6 +9,6 @@ export const prefersStatic = win => !motionOK(win);
 export const qualityFor = win => (isPhone(win) || win.navigator?.hardwareConcurrency <= 4 ? 'lite' : 'full');
 
 export const QUALITY = {
-  full: { records: 72, stars: 900, trees: 70, fireflies: 120, pixelRatio: 2 },
-  lite: { records: 36, stars: 450, trees: 35, fireflies: 0, pixelRatio: 1.5 },
+  full: { records: 48, stars: 900, trees: 70, fireflies: 120, pixelRatio: 2 },
+  lite: { records: 24, stars: 450, trees: 35, fireflies: 0, pixelRatio: 1.5 },
 };
