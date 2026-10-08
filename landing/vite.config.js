@@ -1,18 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Dev-only: serve /demo, /ask, /competitors, /models and /experience like Vercel's cleanUrls does in production
+// Dev-only: serve /demo, /ask, /competitors and /experience like Vercel's cleanUrls does in production
 const cleanUrls = {
   name: 'clean-urls',
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
-      req.url = req.url.replace(/^\/(demo|ask|competitors|models|experience)(?=$|\?)/, '/$1/');
+      req.url = req.url.replace(/^\/(demo|ask|competitors|experience)(?=$|\?)/, '/$1/');
       next();
     });
   },
 };
 
-// Pages: the landing page (/), the shareable demo guide (/demo), the AI knowledge page (/ask), the comparison page (/competitors), the interactive experience (/experience), and building model picker (/models)
+// Pages: the landing page (/), the shareable demo guide (/demo), the AI knowledge page (/ask), the comparison page (/competitors) and the river-of-data journey (/experience)
 export default defineConfig({
   plugins: [react(), cleanUrls],
   build: {
@@ -23,7 +23,6 @@ export default defineConfig({
         ask: 'ask/index.html',
         competitors: 'competitors/index.html',
         experience: 'experience/index.html',
-        models: 'models/index.html',
       },
     },
   },
