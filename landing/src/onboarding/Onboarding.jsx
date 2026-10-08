@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, MagnifyingGlass, CheckCircle } from '@phosphor-icons/react';
-import { JOURNEYS, OTHER } from './journeys.js';
-import { SCENES, loadState, persist, fromSaved, pick, next, back, skip, sceneFromHash } from './state.js';
+import { JOURNEYS, OTHER, RECORD_VERSIONS } from './journeys.js';
+import { SCENES, persist, pick, next, back, skip, sceneFromHash } from './state.js';
 import { PixelSwarm, motionOK } from './PixelSwarm.js';
 import { playScene, scenePhoto } from './motions.js';
 import './onboarding.css';
 
 const MOTION = motionOK(window);
-// Example version counts for the three records on the "Kept safe" scene
-const RECORD_VERSIONS = [4, 2, 7];
 // The current URL without the ?onboarding= switch (and without the hash), so a reload doesn't restart onboarding
 const here = () => {
   const q = new URLSearchParams(location.search);
@@ -17,14 +15,14 @@ const here = () => {
   return location.pathname + (rest ? `?${rest}` : '');
 };
 
-// First-visit phone onboarding: pick a domain, then a 5-scene journey made for it, then the (tailored) landing page.
+// Phone onboarding: pick a domain, then a 5-scene journey made for it, then the (tailored) landing page.
+// It starts at the picker on every load; only visitors who picked Other skip it (see gate in state.js).
 // See docs/superpowers/specs/2026-10-07-mobile-onboarding-journey-design.md
 export default function Onboarding({ storage, onDone }) {
-  const [initial] = useState(() => fromSaved(loadState(storage)));
-  const [view, setView] = useState(initial);
+  const [view, setView] = useState({ screen: 'picker' });
   const from = useRef(null);
-  // Scene index of the history entry the journey started on (-1: the picker's entry; a resumed visitor starts on their scene's entry)
-  const base = useRef(initial.screen === 'scene' ? initial.scene : -1);
+  // Scene index of the history entry the journey started on (-1: the picker's entry)
+  const base = useRef(-1);
   // Scene index of the current history entry, and whether we are walking history back to the base entry to finish
   const pos = useRef(base.current);
   const finishing = useRef(false);
@@ -32,7 +30,7 @@ export default function Onboarding({ storage, onDone }) {
   const popping = useRef(false);
   const popTimer = useRef(0);
   // Set once a journey has been shown, so a picker that follows it takes focus
-  const mounted = useRef(initial.screen === 'scene');
+  const mounted = useRef(false);
 
   // Save progress on every change. Finishing hands over to the site.
   useEffect(() => {
@@ -60,9 +58,9 @@ export default function Onboarding({ storage, onDone }) {
     } else finish();
   }, [view]);
 
-  // Match the address bar to the starting screen (a shared #s3 link without saved progress shows the picker)
+  // Every load starts at the picker, so drop any scene hash from the address bar (e.g. a shared #s3 link)
   useEffect(() => {
-    history.replaceState(null, '', initial.screen === 'scene' ? `#s${initial.scene + 1}` : here());
+    history.replaceState(null, '', here());
   }, []);
 
   // The browser back button and the back gesture step through scenes
@@ -103,7 +101,7 @@ export default function Onboarding({ storage, onDone }) {
   const journey = JOURNEYS.find(j => j.id === view.domain);
   return (
     <Journey
-      key={journey.id} journey={journey} scene={view.scene} resumed={view === initial} from={from}
+      key={journey.id} journey={journey} scene={view.scene} from={from}
       onNext={() => go(next(view))} onBack={goBack} onSkip={() => go(skip(view))}
     />
   );
@@ -136,22 +134,16 @@ function Picker({ onPick, focusOnMount }) {
   );
 }
 
-function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
+function Journey({ journey: j, scene, from, onNext, onBack, onSkip }) {
   const stage = useRef(null);
   const canvas = useRef(null);
   const heading = useRef(null);
   const swarm = useRef(null);
   const swipe = useRef(null);
   const [settled, setSettled] = useState(!MOTION);
-  const [note, setNote] = useState(resumed);
   const [replay, setReplay] = useState(0);
   const lastScene = useRef(null);
 
-  useEffect(() => {
-    if (!note) return;
-    const t = setTimeout(() => setNote(false), 1500);
-    return () => clearTimeout(t);
-  }, []);
 
   // One swarm for the whole journey, so particles carry over from scene to scene
   useEffect(() => {
@@ -216,7 +208,7 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
     }
   };
   const onClick = e => {
-    if (swipe.current?.moved || e.target.closest('button, a, .ob-nav, .ob-top, .ob-note')) return;
+    if (swipe.current?.moved || e.target.closest('button, a, .ob-nav, .ob-top')) return;
     if (e.clientX < innerWidth / 3) onBack(); else onNext();
   };
 
@@ -238,7 +230,6 @@ function Journey({ journey: j, scene, resumed, from, onNext, onBack, onSkip }) {
         </div>
         <button type="button" className="ob-skip" onClick={onSkip}>Skip</button>
       </div>
-      {note && <p className="ob-note glass" role="status">Welcome back, picking up where you left off</p>}
       <Scene key={scene} n={scene} journey={j} heading={heading} onFinish={onNext} />
       <nav className="ob-nav" aria-label="Journey">
         <button type="button" className="ob-back" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />Back</button>

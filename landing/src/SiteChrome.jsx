@@ -2,6 +2,7 @@ import Logo from './Logo.jsx';
 
 // The sub-pages, so each one links to the others (the landing page keeps its own in-page nav)
 const PAGES = [
+  { href: '/experience', label: 'Experience' },
   { href: '/ask', label: 'Ask your archive' },
   { href: '/competitors', label: 'Compare' },
   { href: '/demo', label: 'Demo guide' },

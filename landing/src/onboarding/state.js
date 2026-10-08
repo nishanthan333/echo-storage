@@ -33,10 +33,6 @@ export const next = v => (v.scene + 1 < SCENES ? { ...v, scene: v.scene + 1 } : 
 export const back = v => (v.scene > 0 ? { ...v, scene: v.scene - 1 } : { screen: 'picker' });
 export const skip = v => ({ screen: 'site', domain: v.domain });
 
-export function fromSaved(s) {
-  if (!s) return { screen: 'picker' };
-  return s.status === 'done' ? { screen: 'site', domain: s.domain } : { screen: 'scene', domain: s.domain, scene: s.scene };
-}
 
 export function persist(storage, view) {
   if (view.screen === 'picker') return clearState(storage);
@@ -64,24 +60,52 @@ export function safeStorage(win = globalThis) {
 
 export const isPhone = (win = globalThis) => Boolean(win.matchMedia?.('(max-width: 767px) and (pointer: coarse)').matches);
 
-// 'onboarding' or 'site'. Never throws: without working storage the visitor always gets the site.
+// The rules both gates share: QA flags, deep links and saved progress. `eligible` says whether this device gets
+// this onboarding at all. Never throws: without working storage the visitor always gets the site.
 // ?onboarding=off skips it, ?onboarding=reset clears progress first, ?onboarding=always / normal toggle test mode (for QA).
-export function gate({ search, hash = '', phone, storage }) {
+function decide({ search, hash, storage }, eligible) {
   if (!storage) return 'site';
   try {
     const flag = new URLSearchParams(search).get('onboarding');
     if (flag === 'off') return 'site';
-    // Test mode for checking on a phone: ?onboarding=always restarts onboarding on every load in this browser
-    // until ?onboarding=normal. Only the tester's own browser stores it.
+    // Test mode: ?onboarding=always restarts onboarding on every load in this browser until ?onboarding=normal.
+    // Only the tester's own browser stores it.
     if (flag === 'always') storage.setItem(TEST_KEY, '1');
     if (flag === 'normal') storage.removeItem(TEST_KEY);
     if (flag === 'reset' || storage.getItem(TEST_KEY)) clearState(storage);
-    if (!phone) return 'site';
+    if (!eligible) return 'site';
     // Deep links from the site's own pages (?request=…#request) go straight to the page; nothing is saved, so the next plain visit still gets onboarding
     if (new URLSearchParams(search).has('request') || (hash && sceneFromHash(hash) < 0)) return 'site';
-    return loadState(storage)?.status === 'done' ? 'site' : 'onboarding';
+    // Only visitors who picked Other skip it; everyone else goes through the onboarding on every load
+    return choseOther(storage) ? 'site' : 'onboarding';
   } catch {
     return 'site';
+  }
+}
+
+// 'onboarding' or 'site' for the phone onboarding (main.jsx)
+export const gate = ({ search, hash = '', phone, storage }) => decide({ search, hash, storage }, phone);
+
+// 'onboarding' or 'site' for the desktop scroll onboarding at the top of the landing page (App.jsx)
+export const gateDesktop = ({ search, hash = '', phone, storage }) => decide({ search, hash, storage }, !phone);
+
+// True once a visitor picked Other: from then on they get the original landing page, with no onboarding
+export function choseOther(storage) {
+  try {
+    const s = storage && loadState(storage);
+    return s?.status === 'done' && s.domain === null;
+  } catch {
+    return false;
+  }
+}
+
+// The industry of a visit left mid-story, so the desktop picker can highlight it
+export function pendingDomain(storage) {
+  try {
+    const s = storage && loadState(storage);
+    return s?.status === 'in-progress' ? s.domain : null;
+  } catch {
+    return null;
   }
 }
 

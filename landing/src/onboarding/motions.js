@@ -37,7 +37,9 @@ export async function photoParticles(url, width, height, step, colours, dx = 0, 
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, width, height);
   }
-  const ps = sampleImage(ctx.getImageData(0, 0, width, height), step);
+  const data = ctx.getImageData(0, 0, width, height);
+  c.width = c.height = 0;
+  const ps = sampleImage(data, step);
   for (const p of ps) { p.x += dx; p.y += dy; }
   return ps;
 }
@@ -56,7 +58,7 @@ export function shuffled(n) {
 }
 
 // Rasterise an on-page SVG icon and return points where it is filled, in stage coordinates
-async function iconPoints(svg, box, step) {
+export async function iconPoints(svg, box, step) {
   const r = svg.getBoundingClientRect();
   const w = Math.round(r.width), h = Math.round(r.height);
   const clone = svg.cloneNode(true);
@@ -72,7 +74,9 @@ async function iconPoints(svg, box, step) {
     c.height = h;
     const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, w, h);
-    return sampleMask(ctx.getImageData(0, 0, w, h), step, r.left - box.left, r.top - box.top);
+    const data = ctx.getImageData(0, 0, w, h);
+    c.width = c.height = 0;
+    return sampleMask(data, step, r.left - box.left, r.top - box.top);
   } finally {
     URL.revokeObjectURL(url);
   }
