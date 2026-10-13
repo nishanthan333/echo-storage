@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { JOURNEYS, OTHER, tailorIndustries } from './journeys.js';
+import { JOURNEYS, OTHER, tailorIndustries, scenePhoto } from './journeys.js';
 import { DOMAIN_IDS } from './state.js';
 import { industries } from '../content.js';
 
@@ -65,5 +65,12 @@ describe('tailorIndustries', () => {
     const copy = structuredClone(list);
     tailorIndustries(list, 'B');
     expect(list).toEqual(copy);
+  });
+});
+
+describe('scenePhoto', () => {
+  const j = { photo: 'main', scenePhotos: ['s3', 's4', 's5'] };
+  it('uses the main photo for scenes 1 and 2, then each scene its own backdrop', () => {
+    expect([0, 1, 2, 3, 4].map(n => scenePhoto(j, n))).toEqual(['main', 'main', 's3', 's4', 's5']);
   });
 });

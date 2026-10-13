@@ -9,7 +9,7 @@ const crop = name => crops[`../../images/onboarding/${name}.webp`];
 
 // One journey per domain in the mobile onboarding, in the order of DOMAIN_IDS (state.js).
 // `label` must match an industry name in content.js. `accent` must keep 4.5:1 contrast on white.
-// `scenePhotos` are the backdrops of scenes 3–5 (the pixels morph into each one); `recordPhotos` fill the three
+// `scenePhotos` are the backdrops of scenes 3–5; `recordPhotos` fill the three
 // record cards in scene 3, in the order of `records`.
 // Every organisation, person and figure in `ask` is invented, like the chats on /ask.
 export const JOURNEYS = [
@@ -129,3 +129,6 @@ export function tailorIndustries(list, label) {
   const chosen = { ...list[i], featured: true, wide: false };
   return [chosen, ...list.filter((_, k) => k !== i).map(x => (x.featured ? { ...x, featured: false } : x))];
 }
+
+// The photo a scene shows: the main photo for scenes 1–2, then each scene's own backdrop
+export const scenePhoto = (journey, n) => (n < 2 ? journey.photo : journey.scenePhotos[n - 2]);
