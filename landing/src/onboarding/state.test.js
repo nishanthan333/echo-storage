@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   KEY, SCENES, loadState, persist, clearState, pick, next, back, skip,
-  sceneFromHash, safeStorage, isPhone, gate, gateDesktop, savedDomain, pendingDomain, TEST_KEY, choseOther,
+  sceneFromHash, safeStorage, isPhone, gate, gateDesktop, savedDomain, pendingDomain, TEST_KEY, choseOther, motionOK,
 } from './state.js';
 
 // A localStorage stand-in backed by a plain object
@@ -280,5 +280,27 @@ describe('choseOther', () => {
   it('is false without storage or when storage throws', () => {
     expect(choseOther(null)).toBe(false);
     expect(choseOther(blocked)).toBe(false);
+  });
+});
+
+// A window stand-in for motionOK
+function win({ reduce = false, saveData = false, effectiveType = '4g', canvas = true } = {}) {
+  return {
+    matchMedia: q => ({ matches: reduce && q === '(prefers-reduced-motion: reduce)' }),
+    navigator: { connection: { saveData, effectiveType } },
+    document: { createElement: () => ({ getContext: () => (canvas ? {} : null) }) },
+  };
+}
+
+describe('motionOK', () => {
+  it('is true on a normal device', () => expect(motionOK(win())).toBe(true));
+  it('is false with reduced motion', () => expect(motionOK(win({ reduce: true }))).toBe(false));
+  it('is false with Save-Data', () => expect(motionOK(win({ saveData: true }))).toBe(false));
+  it('is false on 2G', () => expect(motionOK(win({ effectiveType: 'slow-2g' }))).toBe(false));
+  it('is false without a canvas', () => expect(motionOK(win({ canvas: false }))).toBe(false));
+  it('is true when the browser has no connection info', () => {
+    const w = win();
+    delete w.navigator.connection;
+    expect(motionOK(w)).toBe(true);
   });
 });

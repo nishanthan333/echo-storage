@@ -11,7 +11,7 @@
 }
 .dob-picker h2 { font-size: clamp(2.25rem, 4vw, 3.5rem); letter-spacing: -0.035em; margin: 6px 0 24px; }
 .dob-tiles {
-  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px;
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px;
   margin: 0; padding: 0; border: 0;
 }
 .dob-tile {
@@ -31,7 +31,7 @@
 
 /* Text cards (shared by the scroll stage and the static story) */
 .dob-card {
-  position: absolute; left: 48px; bottom: 48px; width: min(420px, 38vw); padding: 24px; border-radius: 22px;
+  position: absolute; left: 48px; top: 48px; width: min(420px, 38vw); padding: 24px; border-radius: 22px;
   background: rgb(255 255 255 / .92); box-shadow: 0 20px 40px rgb(15 23 42 / .15);
 }
 .dob-card h3 { font-size: 1.75rem; line-height: 1.12; letter-spacing: -0.02em; margin: 6px 0 8px; }
@@ -67,12 +67,9 @@
 .dob-static-scene { position: relative; min-height: 100vh; overflow: hidden; background: radial-gradient(40rem 30rem at 20% 10%, var(--glow), transparent 70%), var(--bg); }
 .dob-static-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dob-static-scene[data-k="1"] .dob-static-photo { filter: grayscale(1) brightness(.85); }
-.dob-static-scene[data-k="2"] .dob-static-photo,
-.dob-static-scene[data-k="3"] .dob-static-photo,
-.dob-static-scene[data-k="4"] .dob-static-photo { filter: blur(18px) brightness(1.15) saturate(.8); }
 
 @media (max-height: 760px) {
-  .dob-card { bottom: 28px; padding: 18px; }
+  .dob-card { top: 28px; padding: 18px; }
   .dob-card h3 { font-size: 1.4rem; }
   .dob-right { top: 72px; bottom: 28px; }
   .dob-record-file { height: 84px; flex-basis: 100px; }
@@ -88,32 +85,33 @@
 .dob-stage { height: 100vh; padding: 0; overflow: hidden; background: radial-gradient(40rem 30rem at 20% 10%, var(--glow), transparent 70%), var(--bg); }
 [data-story] { outline: none; }
 .dob-stage-inner { position: relative; width: 100%; height: 100%; }
-.dob-canvas, .dob-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dob-photo { object-fit: cover; opacity: 0; transition: opacity .3s; }
-.dob-photo[data-on="true"] { opacity: 1; }
+.dob-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+.dob-photo[data-k="1"] { filter: grayscale(1) brightness(.85); }
+.dob-stage[data-scene="0"] .dob-photo[data-k="0"],
+.dob-stage[data-scene="1"] .dob-photo[data-k="1"],
+.dob-stage[data-scene="2"] .dob-photo[data-k="2"],
+.dob-stage[data-scene="3"] .dob-photo[data-k="3"],
+.dob-stage[data-scene="4"] .dob-photo[data-k="4"] { opacity: 1; }
 .dob-progress { position: absolute; inset: 0 0 auto; height: 4px; z-index: 3; }
 .dob-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .dob-stage-skip { position: absolute; top: 20px; right: 24px; z-index: 3; }
 .dob-stage .dob-right, .dob-stage .dob-card { z-index: 2; }
 
 /* One text card at a time, crossfading with scroll */
-.dob-stage .dob-card { opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; pointer-events: none; }
+.dob-stage .dob-card { opacity: 0; transform: translateY(-16px); transition: opacity .35s, transform .35s; pointer-events: none; }
 .dob-stage[data-scene="0"] .dob-card[data-k="0"],
 .dob-stage[data-scene="1"] .dob-card[data-k="1"],
 .dob-stage[data-scene="2"] .dob-card[data-k="2"],
 .dob-stage[data-scene="3"] .dob-card[data-k="3"],
 .dob-stage[data-scene="4"] .dob-card[data-k="4"] { opacity: 1; transform: none; pointer-events: auto; }
 
-/* Right-hand pieces: the frames show during their scene (so the pixels have somewhere to land);
-   their pictures and text appear once the pixels rest on them */
+/* Right-hand pieces: each shows during its scene */
 .dob-stage .dob-records, .dob-stage .dob-answer, .dob-stage .dob-icon { opacity: 0; transition: opacity .35s; }
 .dob-stage[data-scene="2"] .dob-records,
 .dob-stage[data-scene="3"] .dob-answer,
 .dob-stage[data-scene="4"] .dob-icon { opacity: 1; }
 .dob-stage .dob-records, .dob-stage .dob-answer, .dob-stage .dob-icon { grid-area: 1 / 1; }
-.dob-stage:not([data-rest="4"]) .dob-record-file img,
-.dob-stage:not([data-rest="4"]) .dob-record-body,
-.dob-stage:not([data-rest="6"]) .dob-answer > *,
-.dob-stage:not([data-rest="8"]) .dob-icon svg { opacity: 0; }
 .dob-stage .dob-record { background: transparent; }
 .dob-stage .dob-answer { background: rgb(255 255 255 / .88); }
+.dob-stage .dob-source { opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+.dob-stage[data-source="true"] .dob-source { opacity: 1; transform: none; }

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, MagnifyingGlass, CheckCircle } from '@phosphor-icons/react';
-import { JOURNEYS, OTHER, RECORD_VERSIONS } from './journeys.js';
-import { SCENES, persist, pick, next, back, skip, sceneFromHash } from './state.js';
-import { PixelSwarm, motionOK } from './PixelSwarm.js';
-import { playScene, scenePhoto } from './motions.js';
+import { JOURNEYS, RECORD_VERSIONS, scenePhoto } from './journeys.js';
+import { SCENES, persist, pick, next, back, skip, sceneFromHash, motionOK } from './state.js';
+import { chatAt, chatLength } from './chat.js';
 import './onboarding.css';
 
 const MOTION = motionOK(window);
@@ -16,11 +15,10 @@ const here = () => {
 };
 
 // Phone onboarding: pick a domain, then a 5-scene journey made for it, then the (tailored) landing page.
-// It starts at the picker on every load; only visitors who picked Other skip it (see gate in state.js).
+// It starts at the picker on every load; only visitors who skipped from the picker bypass it (see gate in state.js).
 // See docs/superpowers/specs/2026-10-07-mobile-onboarding-journey-design.md
 export default function Onboarding({ storage, onDone }) {
   const [view, setView] = useState({ screen: 'picker' });
-  const from = useRef(null);
   // Scene index of the history entry the journey started on (-1: the picker's entry)
   const base = useRef(-1);
   // Scene index of the current history entry, and whether we are walking history back to the base entry to finish
@@ -95,13 +93,13 @@ export default function Onboarding({ storage, onDone }) {
   }
 
   if (view.screen === 'picker') {
-    return <Picker focusOnMount={mounted.current} onPick={(id, rect) => { from.current = rect; go(pick(id)); }} />;
+    return <Picker focusOnMount={mounted.current} onPick={id => go(pick(id))} />;
   }
   if (view.screen === 'site') return null;
   const journey = JOURNEYS.find(j => j.id === view.domain);
   return (
     <Journey
-      key={journey.id} journey={journey} scene={view.scene} from={from}
+      key={journey.id} journey={journey} scene={view.scene}
       onNext={() => go(next(view))} onBack={goBack} onSkip={() => go(skip(view))}
     />
   );
@@ -113,18 +111,16 @@ function Picker({ onPick, focusOnMount }) {
   useEffect(() => { if (focusOnMount) heading.current?.focus({ preventScroll: true }); }, []);
   return (
     <main className="ob ob-picker">
+      <button type="button" className="ob-skip ob-picker-skip" onClick={() => onPick('other')}>Skip to site</button>
       <p className="eyebrow">Welcome to Echo Spaces</p>
       <h1 ref={heading} tabIndex={-1}>Which world are you from?</h1>
       <fieldset className="ob-tiles">
         <legend className="sr">Choose your industry</legend>
-        {[...JOURNEYS, OTHER].map((d, i) => (
+        {JOURNEYS.map((d, i) => (
           <button
             key={d.id} type="button" className={`ob-tile${d.thumb ? '' : ' wide'}`}
             style={{ '--i': i, backgroundImage: d.thumb ? `url(${d.thumb})` : undefined }}
-            onClick={e => {
-              const r = e.currentTarget.getBoundingClientRect();
-              onPick(d.id, { x: r.left, y: r.top, width: r.width, height: r.height });
-            }}
+            onClick={() => onPick(d.id)}
           >
             <span>{d.label}</span>
           </button>
@@ -134,57 +130,23 @@ function Picker({ onPick, focusOnMount }) {
   );
 }
 
-function Journey({ journey: j, scene, from, onNext, onBack, onSkip }) {
-  const stage = useRef(null);
-  const canvas = useRef(null);
+function Journey({ journey: j, scene, onNext, onBack, onSkip }) {
   const heading = useRef(null);
-  const swarm = useRef(null);
   const swipe = useRef(null);
-  const [settled, setSettled] = useState(!MOTION);
-  const [replay, setReplay] = useState(0);
   const lastScene = useRef(null);
 
-
-  // One swarm for the whole journey, so particles carry over from scene to scene
-  useEffect(() => {
-    if (!MOTION) return;
-    swarm.current = new PixelSwarm(canvas.current);
-    let width = innerWidth;
-    const onResize = () => {
-      if (innerWidth === width) return; // ignore the address bar showing and hiding
-      width = innerWidth;
-      const sw = swarm.current;
-      const b = stage.current.getBoundingClientRect();
-      sw.snap();
-      sw.photo = null;
-      sw.set([]);
-      sw.resize(b.width, b.height);
-      setReplay(r => r + 1); // play the current scene again at the new size
-    };
-    addEventListener('resize', onResize);
-    return () => { removeEventListener('resize', onResize); swarm.current.snap(); };
-  }, []);
-
-  // Load the next scene's photos ahead of time, so its morph has its target ready
+  // Load the next scene's photos ahead of time, so they show straight away
   useEffect(() => {
     const next = scene + 1 < SCENES ? [scenePhoto(j, scene + 1)] : [];
     if (scene + 1 === 2) next.push(...j.recordPhotos);
     for (const url of next) new Image().src = url;
   }, [scene]);
 
-  // Each scene: focus its heading, then play its swarm. Moving on snaps the swarm to its end state.
+  // Each scene: focus its heading
   useEffect(() => {
     if (lastScene.current !== scene) heading.current?.focus({ preventScroll: true });
     lastScene.current = scene;
-    if (scene > 0) from.current = null;
-    if (!MOTION) return;
-    let live = true;
-    setSettled(false);
-    playScene(scene, { swarm: swarm.current, journey: j, stage: stage.current, from: scene === 0 ? from.current : null, live: () => live })
-      .catch(() => {})
-      .finally(() => { if (live) setSettled(true); });
-    return () => { live = false; swarm.current?.snap(); };
-  }, [scene, replay]);
+  }, [scene]);
 
   useEffect(() => {
     const onKey = e => {
@@ -214,8 +176,8 @@ function Journey({ journey: j, scene, from, onNext, onBack, onSkip }) {
 
   return (
     <main
-      className="ob ob-stage" ref={stage} style={{ '--accent': j.accent, '--glow': j.glow }}
-      data-scene={scene} data-settled={settled} data-motion={MOTION}
+      className="ob ob-stage" style={{ '--accent': j.accent, '--glow': j.glow }}
+      data-scene={scene}
       onPointerDown={onPointerDown} onPointerUp={onPointerUp} onClick={onClick}
     >
       {/* Scenes 1–2 show the main photo, scenes 3–5 their own backdrop; a photo that fails to load just hides */}
@@ -223,7 +185,6 @@ function Journey({ journey: j, scene, from, onNext, onBack, onSkip }) {
         key={scenePhoto(j, scene)} className="ob-photo" src={scenePhoto(j, scene)} alt={scene < 2 ? j.photoAlt : ''}
         onError={e => { e.currentTarget.hidden = true; }}
       />
-      {MOTION && <canvas className="ob-canvas" ref={canvas} aria-hidden="true" />}
       <div className="ob-top">
         <div className="ob-progress" role="progressbar" aria-valuemin={1} aria-valuemax={SCENES} aria-valuenow={scene + 1} aria-valuetext={`Step ${scene + 1} of ${SCENES}`}>
           {Array.from({ length: SCENES }, (_, i) => <i key={i} className={i <= scene ? 'on' : ''} />)}
@@ -270,8 +231,7 @@ function Scene({ n, journey: j, heading, onFinish }) {
         <ul className="ob-records">
           {j.records.map((name, i) => (
             <li key={name} className="ob-record">
-              {/* The "file" the pixels pour into */}
-              <div className="ob-record-file" data-swarm-card>
+              <div className="ob-record-file">
                 <img src={j.recordPhotos[i]} alt="" onError={e => { e.currentTarget.hidden = true; }} />
               </div>
               <div className="ob-record-body">
@@ -291,7 +251,7 @@ function Scene({ n, journey: j, heading, onFinish }) {
   const Icon = j.icon;
   return (
     <section className="ob-scene ob-final" aria-labelledby="ob-h">
-      <div className="ob-icon" data-swarm-icon><Icon size={150} weight="fill" aria-hidden="true" /></div>
+      <div className="ob-icon"><Icon size={150} weight="fill" aria-hidden="true" /></div>
       <Card eyebrow="Made for you" title={`Made for ${j.label.toLowerCase()}.`} heading={heading}>
         <p>Your archive, kept safe and put to work.</p>
         <button type="button" className="btn" onClick={onFinish}>See Echo Spaces for {j.short}<ArrowRight size={18} aria-hidden="true" /></button>
@@ -301,35 +261,38 @@ function Scene({ n, journey: j, heading, onFinish }) {
 }
 
 // Types the question out letter by letter (all at once without motion)
-function useTyping(text, on) {
-  const [n, setN] = useState(on ? 0 : text.length);
+// The chat's state, ticking on a clock from mount; everything at once when motion is off
+function useChat(question, answer, on) {
+  const [ms, setMs] = useState(on ? 0 : Infinity);
   useEffect(() => {
     if (!on) return;
-    const t = setInterval(() => setN(k => {
-      if (k >= text.length) clearInterval(t);
-      return Math.min(k + 1, text.length);
-    }), 28);
-    return () => clearInterval(t);
-  }, [text, on]);
-  return text.slice(0, n);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function tick() {
+      const t = performance.now() - start;
+      setMs(t);
+      if (t < chatLength(question, answer)) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [question, answer, on]);
+  return chatAt(ms, question, answer);
 }
 
 function AskScene({ journey: j, heading }) {
   const { company, question, answer, source } = j.ask;
-  const typed = useTyping(question, MOTION);
+  const chat = useChat(question, answer, MOTION);
   return (
     <section className="ob-scene ob-ask" aria-labelledby="ob-h">
       <Card eyebrow="Ask it" title="Ask it anything." heading={heading}>
         <p className="ob-search">
           <MagnifyingGlass size={18} aria-hidden="true" />
           <span className="sr">{question}</span>
-          <span aria-hidden="true">{typed}</span>
+          <span aria-hidden="true">{chat.question}</span>
         </p>
       </Card>
-      <div className="ob-answer glass" data-swarm-answer>
+      <div className="ob-answer glass">
         <p className="eyebrow">Example · {company}</p>
-        <p>{answer}</p>
-        <figure className="ob-source">
+        <p><span className="sr">{answer}</span><span aria-hidden="true">{chat.answer}</span></p>
+        <figure className="ob-source" data-on={chat.source}>
           <figcaption>{source.title} · {source.meta}</figcaption>
           <blockquote>“<mark>{source.cited}</mark>”</blockquote>
         </figure>

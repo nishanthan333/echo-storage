@@ -118,3 +118,15 @@ export function savedDomain(storage) {
     return null;
   }
 }
+
+// False when the visitor asked for less motion, is saving data, is on 2G, or the browser can't draw on a canvas
+export function motionOK(win) {
+  if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  const conn = win.navigator?.connection;
+  if (conn?.saveData || /2g/.test(conn?.effectiveType ?? '')) return false;
+  try {
+    return Boolean(win.document.createElement('canvas').getContext('2d'));
+  } catch {
+    return false;
+  }
+}

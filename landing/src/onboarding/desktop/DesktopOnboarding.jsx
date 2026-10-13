@@ -1,8 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Logo from '../../Logo.jsx';
-import { JOURNEYS, OTHER } from '../journeys.js';
-import { persist, pendingDomain } from '../state.js';
-import { motionOK } from '../PixelSwarm.js';
+import { JOURNEYS } from '../journeys.js';
+import { persist, pendingDomain, motionOK } from '../state.js';
 import { StaticStory, skipToSite } from './Scenes.jsx';
 import './desktop.css';
 
@@ -27,22 +26,14 @@ export default function DesktopOnboarding({ storage, onPick }) {
   const save = view => { try { persist(storage, view); } catch {} };
 
   function choose(d) {
-    if (d.id === OTHER.id) {
-      save({ screen: 'site', domain: null });
-      onPick(null);
-      setJourney(null);
-      // After React has unmounted the story, or the scroll would overshoot
-      requestAnimationFrame(() => scrollToEl(document.getElementById('top')));
-      return;
-    }
     save({ screen: 'scene', domain: d.id, scene: 0 });
     onPick(d.id);
     setJourney(d);
     // A new scroll story scrolls itself in once its pin is measured (a pin refresh would cancel a smooth scroll);
-    // otherwise (static story, or the same industry again) scroll now
+    // otherwise (static story, or the same industry again) scroll now, to the end of the first scene's animation
     pickY.current = window.scrollY;
     if (!MOTION) requestAnimationFrame(() => { story.current.focus({ preventScroll: true }); scrollToEl(story.current); });
-    else if (d.id === journey?.id) { story.current.focus({ preventScroll: true }); window.scrollTo({ top: story.current.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' }); }
+    else if (d.id === journey?.id) { story.current.focus({ preventScroll: true }); window.scrollTo({ top: story.current.getBoundingClientRect().top + window.scrollY + innerHeight, behavior: 'smooth' }); }
   }
   // Finishing the story, or skipping, marks the onboarding done (keeping the industry if one was picked)
   const finish = () => save({ screen: 'site', domain: journey?.id ?? pending });
@@ -58,7 +49,7 @@ export default function DesktopOnboarding({ storage, onPick }) {
         <h2 id="dob-title">Which world are you from?</h2>
         <fieldset className="dob-tiles">
           <legend className="sr">Choose your industry</legend>
-          {[...JOURNEYS, OTHER].map(d => (
+          {JOURNEYS.map(d => (
             <button
               key={d.id} type="button"
               className={`dob-tile${d.thumb ? '' : ' wide'}${d.id === pending ? ' pending' : ''}${d.id === journey?.id ? ' chosen' : ''}`}

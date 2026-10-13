@@ -49,7 +49,7 @@ export function Records({ journey: j }) {
     <ul className="dob-records">
       {j.records.map((name, i) => (
         <li key={name} className="dob-record">
-          <div className="dob-record-file" data-swarm-card><img src={j.recordPhotos[i]} alt="" /></div>
+          <div className="dob-record-file"><img src={j.recordPhotos[i]} alt="" /></div>
           <div className="dob-record-body">
             <p className="dob-record-name">{name}</p>
             <p><CheckCircle size={16} weight="fill" aria-hidden="true" />Checked today · {RECORD_VERSIONS[i]} versions</p>
@@ -60,12 +60,13 @@ export function Records({ journey: j }) {
   );
 }
 
-export function Answer({ journey: j }) {
+// The answer. Screen readers get it whole; the visible copy can be played out word by word through answerRef.
+export function Answer({ journey: j, answerRef }) {
   const { company, answer, source } = j.ask;
   return (
-    <div className="dob-answer" data-swarm-answer>
+    <div className="dob-answer">
       <p className="eyebrow">Example · {company}</p>
-      <p>{answer}</p>
+      <p><span className="sr">{answer}</span><span aria-hidden="true" ref={answerRef}>{answerRef ? '' : answer}</span></p>
       <figure className="dob-source">
         <figcaption>{source.title} · {source.meta}</figcaption>
         <blockquote>“<mark>{source.cited}</mark>”</blockquote>
@@ -76,10 +77,10 @@ export function Answer({ journey: j }) {
 
 export function IconMark({ journey: j }) {
   const Icon = j.icon;
-  return <div className="dob-icon" data-swarm-icon><Icon size={200} weight="fill" aria-hidden="true" /></div>;
+  return <div className="dob-icon"><Icon size={200} weight="fill" aria-hidden="true" /></div>;
 }
 
-// Reduced motion (and no canvas): the five scenes as plain stacked sections, each in its final state
+// Reduced motion: the five scenes as plain stacked sections, each in its final state
 export function StaticStory({ journey: j }) {
   return (
     <div className="dob-static" style={{ '--accent': j.accent, '--glow': j.glow }}>

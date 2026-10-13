@@ -6,7 +6,7 @@
 .ob-picker { overflow-y: auto; padding: 56px 16px 24px; display: flex; flex-direction: column; }
 .ob-picker h1 { font-size: 2rem; margin-bottom: 20px; }
 .ob-tiles {
-  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(112px, 1fr)) auto; gap: 10px;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(112px, 1fr)); gap: 10px;
   flex: 1 0 auto; margin: 0; padding: 0; border: 0;
 }
 .ob-tile {
@@ -15,7 +15,6 @@
   font: inherit; color: var(--text); touch-action: manipulation;
   opacity: 0; animation: ob-tile .5s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--i) * 60ms);
 }
-.ob-tile.wide { grid-column: span 2; min-height: 64px; }
 .ob-tile span {
   position: absolute; inset: auto 8px 8px; padding: 6px 10px; border-radius: 12px;
   font-weight: 600; font-size: .875rem; line-height: 1.2;
@@ -25,22 +24,13 @@
 .ob-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @keyframes ob-tile { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 
-/* Journey stage: photo, then canvas, then scene content, then the controls */
+/* Journey stage: photo, then scene content, then the controls */
 .ob-stage {
   background: radial-gradient(28rem 24rem at 20% 10%, var(--glow), transparent 70%), var(--bg);
   touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
 }
-.ob-photo, .ob-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ob-photo { object-fit: cover; transition: opacity .7s, filter 1s; }
-.ob-canvas { pointer-events: none; transition: opacity .7s; }
-[data-motion="true"][data-scene="0"][data-settled="false"] .ob-photo { opacity: 0; }
-[data-scene="0"][data-settled="true"] .ob-canvas { opacity: 0; }
+.ob-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 1s; }
 [data-scene="1"] .ob-photo { filter: grayscale(1) brightness(.85); }
-/* Scene 2 with motion: the canvas draws the sharp photo itself and punches dark gaps where pixels crumble away,
-   so the real photo hides once the canvas has faded in */
-.ob-stage[data-motion="true"][data-scene="1"] { background: #0c141c; }
-[data-motion="true"][data-scene="1"] .ob-photo { opacity: 0; filter: none; transition-delay: .7s; }
-[data-scene="2"] .ob-photo, [data-scene="3"] .ob-photo, [data-scene="4"] .ob-photo { filter: blur(18px) brightness(1.15) saturate(.8); }
 
 .ob-top { position: absolute; inset: 12px 16px auto; z-index: 3; display: grid; gap: 10px; }
 .ob-progress { display: flex; gap: 4px; }
@@ -53,6 +43,7 @@
   font: 500 .9375rem var(--sans); color: var(--text);
 }
 .ob-skip { justify-self: end; min-width: 64px; }
+.ob-picker-skip { position: absolute; top: 12px; right: 16px; }
 
 .ob-scene {
   position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px;
@@ -67,8 +58,8 @@
 .ob-card .btn { margin-top: 16px; width: 100%; min-height: 46px; height: auto; white-space: normal; text-align: center; justify-content: center; }
 @keyframes ob-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-/* Scene 3: three record cards that fill the space above the text card. The pixels pour into each card's "file";
-   the details sit on a near-solid panel so they stay readable over the swarm. */
+/* Scene 3: three record cards that fill the space above the text card;
+   the details sit on a near-solid panel so they stay readable over the photo. */
 .ob-records { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ob-record {
   flex: 1; min-height: 84px; max-height: 190px; display: flex; gap: 10px; padding: 10px; border-radius: 18px;
@@ -78,19 +69,14 @@
   position: relative; flex: 0 0 26%; overflow: hidden; border-radius: 10px;
   border: 1px solid rgb(255 255 255 / .7); background: rgb(255 255 255 / .25);
 }
-/* The record's picture: with motion it fades in once the pixels have rebuilt it */
-.ob-record-file img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s; }
-[data-motion="true"][data-settled="false"] .ob-record-file img { opacity: 0; }
+.ob-record-file img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ob-record-body {
   flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 12px;
-  border-radius: 10px; background: rgb(255 255 255 / .92); font-size: .8125rem; color: var(--muted); transition: opacity .4s;
+  border-radius: 10px; background: rgb(255 255 255 / .92); font-size: .8125rem; color: var(--muted);
 }
 .ob-record-body p { display: flex; align-items: center; gap: 6px; }
 .ob-record-body svg { color: var(--accent); flex: none; }
 .ob-record-name { font-weight: 600; font-size: 1rem; color: var(--text); }
-[data-settled="false"] .ob-record-body { opacity: 0; }
-/* Frosting would blur the swarm pixels showing through the answer card, so skip it while the canvas is on */
-[data-motion="true"] .ob-answer { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* Scene 4: ask */
 .ob-ask { justify-content: flex-start; }
@@ -100,17 +86,14 @@
   border-radius: 16px; background: rgb(255 255 255 / .85); border: 1px solid var(--line); font-weight: 500; color: var(--text);
 }
 .ob-answer { display: grid; gap: 10px; min-height: 220px; padding: 18px; border-radius: 22px; }
-.ob-answer > * { transition: opacity .5s; }
-[data-settled="false"] .ob-answer > * { opacity: 0; }
-.ob-source { margin: 0; padding: 12px; border-radius: 14px; background: rgb(255 255 255 / .75); font-size: .875rem; }
+.ob-source { margin: 0; padding: 12px; border-radius: 14px; background: rgb(255 255 255 / .75); font-size: .875rem; transition: opacity .4s, transform .4s; }
+.ob-source[data-on="false"] { opacity: 0; transform: translateY(8px); }
 .ob-source figcaption { margin-bottom: 6px; font: 500 .75rem var(--mono); color: var(--muted); }
 .ob-source blockquote { margin: 0; }
 .ob-source mark { padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; }
 
-/* Scene 5: the domain icon the particles form */
+/* Scene 5: the domain icon */
 .ob-final .ob-icon { margin: auto; width: 150px; height: 150px; color: var(--accent); }
-.ob-icon svg { transition: opacity .6s; }
-[data-motion="true"][data-settled="false"] .ob-icon svg { opacity: 0; }
 
 .ob-nav { position: absolute; inset: auto 16px 16px; z-index: 3; display: flex; justify-content: space-between; gap: 12px; }
 .ob-nav .ob-back, .ob-nav .btn { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; }
